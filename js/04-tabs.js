@@ -1420,12 +1420,16 @@
     const card=document.querySelector('#ov .ovc[data-a="today"]');if(!card)return;
     const body=card.querySelector(".ov-body");if(!body)return;
     if(!card.offsetParent)return;
-    body.style.maxHeight="";
+    /* !important: aturan "ds-fix r3" di css/25 memaksa max-height:none!important, jadi batas biasa tidak pernah berlaku (perbaikan 2026-11-29) */
+    body.style.removeProperty("max-height");
     if(!OV_WIDE.matches)return;
     const rows=body.querySelectorAll(".ov-rc-row");
     if(rows.length<=3)return;
-    const b=body.getBoundingClientRect(),r=rows[3].getBoundingClientRect();
-    body.style.maxHeight=Math.max(120,Math.round(r.top-b.top+body.scrollTop-4))+"px";
+    /* potong tepat di bawah baris ke-3 (atau baris utuh terakhir kalau layar pendek), jangan sampai baris terpotong setengah */
+    const b=body.getBoundingClientRect(),room=body.clientHeight,st=body.scrollTop;
+    let cut=0;
+    for(let i=0;i<3;i++){const bot=rows[i].getBoundingClientRect().bottom-b.top+st;if(i===0||bot<=room+1)cut=bot;else break}
+    body.style.setProperty("max-height",Math.max(60,Math.ceil(cut+2))+"px","important");
   }
   addEventListener("resize",()=>{clearTimeout(fitToday.t);fitToday.t=setTimeout(fitToday,120)});
   if(OV_WIDE.addEventListener)OV_WIDE.addEventListener("change",fitToday);

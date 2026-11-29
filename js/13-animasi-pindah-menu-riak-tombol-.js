@@ -92,7 +92,7 @@
   var layer=null,alive=0,actx=null;
   function L(){if(!layer){layer=document.createElement("div");layer.id="fx-layer";document.body.appendChild(layer)}return layer}
   var TXT='input:not([type]),input[type=text],input[type=search],input[type=url],input[type=email],input[type=number],input[type=tel],input[type=password],textarea';
-  var PROPS=["boxSizing","width","fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","textTransform","wordSpacing","textIndent","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderStyle","lineHeight","tabSize","whiteSpace","wordBreak","overflowWrap"];
+  var PROPS=["boxSizing","width","fontFamily","fontSize","fontWeight","fontStyle","letterSpacing","textTransform","wordSpacing","textIndent","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderStyle","lineHeight","tabSize","whiteSpace","wordBreak","overflowWrap","fontVariant","fontVariantNumeric","fontVariantLigatures","fontFeatureSettings","fontVariationSettings","fontKerning","fontStretch","fontOpticalSizing","textRendering","direction"];
   function caret(el){
     var r=el.getBoundingClientRect(),pos=null;
     try{pos=el.selectionEnd}catch(_){}
@@ -101,6 +101,8 @@
     PROPS.forEach(function(k){m.style[k]=cs[k]});
     m.style.position="fixed";m.style.left="-9999px";m.style.top="0";m.style.visibility="hidden";m.style.borderColor="transparent";
     m.style.whiteSpace=ta?"pre-wrap":"pre";if(!ta)m.style.width="auto";
+    /* textarea panjang punya scrollbar: lebar teks = clientWidth, bukan lebar kotak (perbaikan 2026-11-29, efek tertinggal di ketikan panjang) */
+    else{m.style.boxSizing="content-box";m.style.width=Math.max(0,el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+"px"}
     m.textContent=el.value.slice(0,pos);
     var sp=document.createElement("span");sp.textContent=el.value.slice(pos)||".";m.appendChild(sp);document.body.appendChild(m);
     var lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3;
@@ -156,7 +158,11 @@
     if(e.inputType&&!/^insert/.test(e.inputType))return;
     if(reduced()&&mode!=="sound"&&mode!=="glow"&&mode!=="rainbow"){bump(el,"fx-glow");return}
     var fn=FX[mode];if(!fn)return;
-    var p=caret(el);L();fn(p,el,e.data||(e.inputType==="insertLineBreak"?"\n":""));
+    var ch=e.data||(e.inputType==="insertLineBreak"?"\n":"");
+    /* posisi dihitung setelah browser selesai menggulir kotak ke kursor; kalau dihitung saat itu juga, scroll masih nilai lama
+       sehingga efek tertinggal di belakang ketikan (perbaikan 2026-11-29). Ketikan cepat beruntun cukup satu efek per frame. */
+    el._fxCh=(el._fxCh||"")+ch;if(el._fxRaf)return;
+    el._fxRaf=requestAnimationFrame(function(){el._fxRaf=0;var c=el._fxCh;el._fxCh="";if(document.activeElement!==el&&mode!=="sound")return;var p=caret(el);L();fn(p,el,c)});
   });
   window.IMP_FX={test:function(mode){var el=document.getElementById("tfx-try");if(el&&FX[mode]){var r=el.getBoundingClientRect();L();FX[mode]({x:r.left+30,y:r.top+r.height/2},el,"A")}}};
 })();

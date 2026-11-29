@@ -87,7 +87,7 @@
     var kini = daftar[0][0]; try { kini = sessionStorage.getItem(kunciTab) || kini; } catch (x) {}
     el.innerHTML = '<div class="fb"><div class="fb-tab">' + daftar.map(function (d) { return '<button type="button" data-t="' + d[0] + '">' + d[1] + "</button>"; }).join("") + '</div><div class="fb-isi"></div>' + (tanpaSimpan ? "" : barSimpan()) + "</div>";
     var isi = el.querySelector(".fb-isi");
-    function buka(k) { kini = k; try { sessionStorage.setItem(kunciTab, k); } catch (x) {} el.querySelectorAll(".fb-tab button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === k); }); daftar.forEach(function (d) { if (d[0] === k) d[2](isi); }); }
+    function buka(k) { kini = k; try { sessionStorage.setItem(kunciTab, k); } catch (x) {} el.querySelectorAll(".fb-tab button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === k); }); isi.className = "fb-isi"; daftar.forEach(function (d) { if (d[0] === k) d[2](isi); }); }
     el.querySelector(".fb-tab").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) buka(b.dataset.t); });
     if (!tanpaSimpan) pasangSimpan(el); buka(daftar.some(function (d) { return d[0] === kini; }) ? kini : daftar[0][0]);
     return function () { buka(kini); };
@@ -146,6 +146,8 @@
       isi.innerHTML = '<div class="kartu" style="--tw:' + r.t[2] + '"><div class="be-tier"><div class="be-emb">' + r.t[3] + '</div><div class="tumbuh"><div class="met">Tier kamu sekarang</div><div class="be-tn">' + r.nama + '</div>' +
           '<div class="be-xp">' + h.xp.toLocaleString("id-ID") + " XP" + (r.lanjut ? " · " + r.sisa + " XP lagi ke <b>" + r.lanjut + "</b>" : " · tier tertinggi!") + '</div><div class="bar" style="margin-top:6px;height:9px"><i style="width:' + r.pct + "%;background:" + r.t[2] + '"></i></div></div></div>' +
           '<div class="met">🎯 Misi berikutnya: ' + misi + ".</div></div>" +
+        '<div class="kartu"><b>Bank soal grammar</b><div class="met">Putaran saat ini: soal yang sudah pernah keluar di Latihan Soal. Setelah semua keluar, putaran diulang dengan urutan acak baru.</div>' +
+          [["dasar", "Dasar"], ["menengah", "Menengah"], ["lanjut", "Lanjut & IELTS"]].map(function (l) { var tot = bankLevel(l[0]).length, sdh = tot - sisaBaru(l[0]); return '<div style="margin-top:8px"><div class="met" style="display:flex;justify-content:space-between"><span>' + l[1] + "</span><span>" + sdh + " / " + tot + ' soal</span></div><div class="bar"><i style="width:' + (tot ? sdh / tot * 100 : 0) + '%"></i></div></div>'; }).join("") + "</div>" +
         '<div class="kartu"><b>Penilaian belajar</b><div class="stat3"><div><span>Topik dipahami</span><b>' + h.paham + " / " + semuaTopik.length + "</b></div><div><span>Soal dikerjakan</span><b>" + S.soal + "</b></div><div><span>Akurasi jawaban</span><b" + (S.soal ? ' style="color:' + (ak >= 80 ? "#5cc08c" : ak >= 60 ? "#e3a84a" : "#f07a70") + '"' : "") + ">" + (S.soal ? ak + "%" : "-") + "</b></div>" +
           "<div><span>Latihan selesai</span><b>" + S.sesi + "</b></div><div><span>Belajar beruntun</span><b>" + br + " hari</b></div><div><span>Hari aktif total</span><b>" + S.hari.length + "</b></div><div><span>Tes Level terbaik</span><b>" + (S.tes ? S.tesTerbaik + " / 15" : "-") + "</b></div></div></div>" +
         '<div class="kartu"><b>Asal XP</b><ul>' + h.rinci.map(function (x) { return '<li class="fb-i"><span>' + x[0] + '</span><div class="tumbuh">' + x[1] + ' <span class="met">· ' + x[2] + " × " + x[3] + " XP</span></div><b>" + (x[2] * x[3]).toLocaleString("id-ID") + "</b></li>"; }).join("") + "</ul></div>" +
@@ -193,9 +195,20 @@
       return '<div class="rm-blok"><div class="rm-nama">' + ((t.rumus.length > 1 ? String.fromCharCode(65 + ri) + ". " : "") + esc(r.nama)) + "</div>" +
         (r.baris || []).map(function (b) { return '<div class="rm-b">' + labelJenis(b[0]) + ' <span class="rm-f">' + esc(b[1]) + "</span>" + (b[2] ? '<div class="rm-c">' + esc(b[2]) + "</div>" : "") + "</div>"; }).join("") +
         (r.tabel ? '<table class="rm-tab"><tr>' + r.tabel.kepala.map(function (k) { return "<th>" + esc(k) + "</th>"; }).join("") + "</tr>" + r.tabel.baris.map(function (br) { return "<tr>" + br.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" : "") + "</div>"; }).join(""); }
+    /* satu materi terbuka sekaligus (Teguh 2026-11-29): membuka satu kartu menutup kartu lain di daftar yang sama */
+    function satuTerbuka(isi) {
+      var semua = [].slice.call(isi.children).filter(function (x) { return x.matches("details.kartu"); });
+      var ada = false; semua.forEach(function (d) { if (d.open) { if (ada) d.open = false; ada = true; } });
+      semua.forEach(function (d) { d.addEventListener("toggle", function () { if (!d.open) return;
+        var atas = d.getBoundingClientRect().top;
+        semua.forEach(function (x) { if (x !== d && x.open) x.open = false; });
+        /* kartu di atas yang menutup membuat kartu ini bergeser ke atas; jaga posisinya tetap di layar */
+        var baru = d.getBoundingClientRect().top; if (Math.abs(baru - atas) > 4 && (baru < 70 || baru > innerHeight)) d.scrollIntoView({ block: "start", behavior: "smooth" }); }); });
+    }
     function lihatTingkat(lv) { return function (isi) {
       var paham = lv.topik.filter(function (t) { return pg[t.id]; }).length; isi.classList.add("be-tingkat");
       isi.innerHTML = '<div class="met">Kemajuan: <b>' + paham + " / " + lv.topik.length + "</b> topik sudah dipahami</div><div class=\"bar\"><i style=\"width:" + (paham / lv.topik.length * 100) + '%"></i></div>' +
+        '<div class="be-latih"><span>📝 Bank soal tingkat ini: <b>' + bankLevel(lv.id).length + '</b> soal · ' + sisaBaru(lv.id) + ' belum pernah keluar</span><button type="button" class="fb-b" data-latih="' + lv.id + '">Latihan soal tingkat ini</button></div>' +
         lv.topik.map(function (t) {
           var no = 0, kapan = (t.aturan || []).filter(function (a) { return /^(Dipakai|Kata penanda|Penanda)/.test(a); }), atur = (t.aturan || []).filter(function (a) { return kapan.indexOf(a) < 0; });
           var grup = { "+": [], "-": [], "?": [] }; (t.contoh || []).forEach(function (c) { grup[jenisKal(c[0])].push(c); });
@@ -213,6 +226,8 @@
             (t.latihan ? bagian(++no, "Latihan", "<ul>" + t.latihan.map(function (q) { return '<li class="fb-i"><div class="tumbuh"><div>' + esc(q[0]) + '</div><details><summary>Lihat jawaban</summary><b>' + esc(q[1]) + "</b></details></div></li>"; }).join("") + "</ul>") : "") +
             ulangHtml(t.id) +
             '<label class="met" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-p' + (pg[t.id] ? " checked" : "") + ' style="width:auto"> Sudah paham</label></details>'; }).join("");
+      satuTerbuka(isi);
+      var bl = isi.querySelector("[data-latih]"); if (bl) bl.addEventListener("click", function () { latihLv = bl.dataset.latih; var fb = isi.closest(".fb"), tb = fb && fb.querySelector('.fb-tab button[data-t="latihan"]'); if (tb) { tb.click(); tb.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
       isi.querySelectorAll("details.kartu").forEach(function (d) { d.addEventListener("toggle", function () { bukaBasic[d.dataset.id] = d.open; });
         d.querySelector("[data-p]").addEventListener("change", function () { pg[d.dataset.id] = this.checked; aktif(); simpanPg(); lihatTingkat(lv)(isi); });
         var ub = d.querySelector(".be-ul"); if (ub) ub.addEventListener("click", function (e) { var b = e.target.closest("[data-ul]"); if (!b) return; e.preventDefault();
@@ -228,11 +243,11 @@
         '<div class="be-ul-a"><button type="button" class="fb-b" data-ul="+">+1 Selesai belajar lagi</button>' + (n ? '<button type="button" class="be-ul-min" data-ul="-" title="Kurangi satu">−1</button>' : "") + "</div></div>"; }
     /* Cara Belajar + Percakapan Siap Pakai (english-cepat.js, 2026-11-22: "butuh cepat paham dan lekas fasih") */
     var EC = window.ENGLISH_CEPAT || { metode: [], frasa: [], rencana12: [] };
-    function lihatRencana(isi) {
+    function lihatRencana(isi) { isi.classList.add("be-rencana");
       isi.innerHTML = '<div class="be-kotak">Tujuan: bicara lancar untuk kerja dan interview secepat mungkin. Ikuti rutinitas 30 menit di bawah setiap hari.</div>' +
-        EC.metode.map(function (m, i) { return '<details class="kartu"' + (i < 2 ? " open" : "") + "><summary><b>" + (i + 1) + ". " + esc(m.judul) + '</b></summary><div class="be-at">' + esc(m.isi) + "</div><ul>" + m.poin.map(function (x) { return '<li class="be-at">• ' + esc(x) + "</li>"; }).join("") + "</ul></details>"; }).join("") +
+        EC.metode.map(function (m, i) { return '<details class="kartu"' + (i < 1 ? " open" : "") + "><summary><b>" + (i + 1) + ". " + esc(m.judul) + '</b></summary><div class="be-at">' + esc(m.isi) + "</div><ul>" + m.poin.map(function (x) { return '<li class="be-at">• ' + esc(x) + "</li>"; }).join("") + "</ul></details>"; }).join("") +
         '<div class="kartu"><b>Target 12 minggu</b><ul>' + (EC.rencana12 || []).map(function (r) { return '<li class="fb-i"><div class="tumbuh">' + esc(r) + "</div></li>"; }).join("") + "</ul></div>" +
-        '<details class="kartu"><summary><b>Catatan rencana lama</b></summary><ul>' + B.rencana.map(function (r) { return '<li class="fb-i"><div class="tumbuh">' + esc(r) + "</div></li>"; }).join("") + "</ul></details>"; }
+        '<details class="kartu"><summary><b>Catatan rencana lama</b></summary><ul>' + B.rencana.map(function (r) { return '<li class="fb-i"><div class="tumbuh">' + esc(r) + "</div></li>"; }).join("") + "</ul></details>"; satuTerbuka(isi); }
     var frasaUji = false, frasaBuka = {};
     function ucap(t) { try { var u = new SpeechSynthesisUtterance(t.replace(/^Q:.*?→\s*/, "")); u.lang = "en-US"; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {} }
     function lihatFrasa(isi) {
@@ -255,16 +270,33 @@
     /* bank soal besar (soal-basic.js): urutan soal dan pilihan diacak tiap kali (Teguh 2026-11-16 siang) */
     function acak(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function soalAcak(q) { var ben = q[1][q[2]], op = acak(q[1]); return [q[0], op, op.indexOf(ben), q[3], q[4] || ""]; }
-    function ambilBank(level, n) { var b = (window.BANK_SOAL || B.tes).filter(function (q) { return !level || q[3] === level; }); return acak(b).slice(0, n || b.length).map(soalAcak); }
+    /* rotasi bank soal (Teguh 2026-11-29, bank 600+ soal): soal yang belum pernah dijawab didahulukan, supaya tiap latihan dapat stok baru;
+       setelah semua soal di pilihan itu pernah keluar, putaran diulang dari awal. Disimpan di perangkat ini. */
+    var KSEEN = "fileBosBasicSeen";
+    function kunciSoal(q) { return q[3] + "|" + q[0]; }
+    function seenGet() { try { return JSON.parse(localStorage.getItem(KSEEN) || "{}") || {}; } catch (x) { return {}; } }
+    function seenSet(o) { try { localStorage.setItem(KSEEN, JSON.stringify(o)); } catch (x) {} }
+    function tandaiSeen(q) { var o = seenGet(); o[kunciSoal(q)] = 1; seenSet(o); }
+    function bankLevel(level) { return (window.BANK_SOAL || B.tes).filter(function (q) { return !level || q[3] === level; }); }
+    function sisaBaru(level) { var o = seenGet(); return bankLevel(level).filter(function (q) { return !o[kunciSoal(q)]; }).length; }
+    function ambilBank(level, n) { var b = acak(bankLevel(level)), o = seenGet();
+      var baru = b.filter(function (q) { return !o[kunciSoal(q)]; });
+      if (n && baru.length < n) { b.forEach(function (q) { delete o[kunciSoal(q)]; }); seenSet(o); baru = b.slice(); }
+      var lama = b.filter(function (q) { return baru.indexOf(q) < 0; });
+      return baru.concat(lama).slice(0, n || b.length).map(soalAcak); }
     function ambilTes() { var h = []; ["dasar", "menengah", "lanjut"].forEach(function (l) { h = h.concat(ambilBank(l, 5)); }); return h; }
     function lihatLatihan(isi) {
       var jml = (window.BANK_SOAL || []).length, st = null;
       function awal() {
-        isi.innerHTML = '<div class="met">Bank soal: <b>' + jml + '</b> soal, diacak tiap kali mulai. Jawab, langsung dapat koreksi.</div>' +
-          '<div class="kepala"><select data-lv class="fb-b"><option value="">Campur semua tingkat</option><option value="dasar">Dasar</option><option value="menengah">Menengah</option><option value="lanjut">Lanjut</option></select>' +
-          '<select data-n class="fb-b"><option value="10">10 soal</option><option value="20">20 soal</option><option value="30">30 soal</option><option value="0">Semua</option></select>' +
-          '<button type="button" class="fb-b" data-mulai>Mulai latihan acak</button></div>';
-        isi.querySelector("[data-mulai]").addEventListener("click", function () { var n = +isi.querySelector("[data-n]").value; st = { s: ambilBank(isi.querySelector("[data-lv]").value, n || 0), i: 0, benar: 0, salah: [], xp0: hitungXP().xp }; tampil(); });
+        var LV = [["dasar", "Dasar"], ["menengah", "Menengah"], ["lanjut", "Lanjut & IELTS"]], pilih = latihLv || ""; latihLv = "";
+        isi.innerHTML = '<div class="met">Bank soal: <b>' + jml + '</b> soal (' + LV.map(function (l) { return l[1] + " " + bankLevel(l[0]).length; }).join(" · ") + '). Soal yang belum pernah keluar didahulukan, jadi tiap latihan dapat stok baru. Jawab, langsung dapat koreksi.</div>' +
+          '<div class="kepala"><select data-lv class="fb-b"><option value="">Campur semua tingkat (' + jml + ')</option>' + LV.map(function (l) { return '<option value="' + l[0] + '"' + (pilih === l[0] ? " selected" : "") + ">" + l[1] + " (" + bankLevel(l[0]).length + " soal)</option>"; }).join("") + '</select>' +
+          '<select data-n class="fb-b"><option value="10">10 soal</option><option value="20">20 soal</option><option value="30">30 soal</option><option value="50">50 soal</option><option value="0">Semua</option></select>' +
+          '<button type="button" class="fb-b" data-mulai>Mulai latihan acak</button></div><div class="met" data-sisa></div>';
+        var sel = isi.querySelector("[data-lv]"), sisa = isi.querySelector("[data-sisa]");
+        function tulisSisa() { var lv = sel.value, n = sisaBaru(lv); sisa.textContent = "Belum pernah keluar di pilihan ini: " + n + " dari " + bankLevel(lv).length + " soal" + (n ? "." : ". Putaran berikutnya dimulai dari awal lagi."); }
+        sel.addEventListener("change", tulisSisa); tulisSisa();
+        isi.querySelector("[data-mulai]").addEventListener("click", function () { var n = +isi.querySelector("[data-n]").value; st = { s: ambilBank(sel.value, n || 0), i: 0, benar: 0, salah: [], xp0: hitungXP().xp }; tampil(); });
       }
       function tampil() {
         if (st.i >= st.s.length) { if (!st.tutup) { st.tutup = 1; catat(function (s) { s.sesi++; if (st.s.length >= 10 && st.benar === st.s.length) s.sempurna++; }); }
@@ -278,9 +310,9 @@
           '<div class="kartu"><div><b>' + esc(q[0]) + '</b></div><div class="chips">' + q[1].map(function (o, k) { return '<button type="button" class="fb-b" data-k="' + k + '">' + esc(o) + "</button>"; }).join("") + '</div><div data-umpan class="met"></div></div>';
         var kunci = false;
         isi.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () {
-          if (kunci) return; kunci = true; var k = +b.dataset.k, ok = k === q[2]; if (ok) st.benar++; else st.salah.push(q); catat(function (s) { s.soal++; if (ok) s.benar++; });
-          isi.querySelectorAll("[data-k]").forEach(function (x) { if (+x.dataset.k === q[2]) x.style.background = "#1f7a45"; });
-          if (!ok) b.style.background = "#a33b3b";
+          if (kunci) return; kunci = true; var k = +b.dataset.k, ok = k === q[2]; if (ok) st.benar++; else st.salah.push(q); tandaiSeen(q); catat(function (s) { s.soal++; if (ok) s.benar++; });
+          isi.querySelectorAll("[data-k]").forEach(function (x) { if (+x.dataset.k === q[2]) { x.style.background = "#1f7a45"; x.style.color = "#fff"; x.style.borderColor = "#1f7a45"; } });
+          if (!ok) { b.style.background = "#a33b3b"; b.style.color = "#fff"; b.style.borderColor = "#a33b3b"; }
           var u = isi.querySelector("[data-umpan]"); u.innerHTML = (ok ? "✓ Benar! " : "✗ Kurang tepat. Jawaban: <b>" + esc(q[1][q[2]]) + "</b>. ") + (q[4] ? '<div class="be-kotak" style="margin:6px 0;color:var(--kp-fg)">💡 ' + esc(q[4]) + "</div>" : "") + '<button type="button" class="fb-b" data-lanjut>' + (st.i + 1 >= st.s.length ? "Lihat hasil" : "Berikutnya") + "</button>";
           u.querySelector("[data-lanjut]").addEventListener("click", function () { st.i++; tampil(); }); }); });
       }
@@ -303,6 +335,6 @@
     }
     return tab(el, [["tier", "Progres & Tier", lihatTier], ["rencana", "Cara Belajar", lihatRencana], ["frasa", "Percakapan Siap Pakai", lihatFrasa]].concat(B.level.map(function (lv) { return [lv.id, lv.nama, lihatTingkat(lv)]; })).concat([["latihan", "Latihan Soal", lihatLatihan], ["tes", "Tes Level", lihatTes]]), "fbBasic", true);
   }
-  var bukaBasic = {};
+  var bukaBasic = {}, latihLv = "";
   window.FileBosBasic = vBasic;
 })();

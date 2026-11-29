@@ -1,6 +1,6 @@
 /* ==== Imperium Life OS (Teguh 2026-11-26) ====
    Menu: Insights, Career, Ventures
-   + Ctrl+K (cari & perintah), tangkap cepat, pengingat.
+   + Ctrl+F (cari & perintah), tangkap cepat, pengingat.
    (28 Nov 2026: Today, Weekly review, Goal map, People, Health, Journal dihapus.)
    Data disimpan di koleksi yang sama dengan menu lain, dengan kind baru:
    daily (day-YYYY-MM-DD), habit, weekly (week-YYYY-MM-DD), glink (goallinks),
@@ -252,7 +252,7 @@
   }
 
   /* =====================================================================
-     Ctrl+K: cari & perintah + tangkap cepat
+     Ctrl+F: cari & perintah + tangkap cepat
      ===================================================================== */
   let pal=null,palSel=0,palRes=[];
   function navItems(){return [...document.querySelectorAll(".nav a[data-tab]")].map(a=>{const g=a.closest(".ngrp"),gn=g&&g.querySelector(".ng-btn .ni");return {tab:a.dataset.tab,name:(gn?gn.textContent.trim()+" › ":"")+a.querySelector(".ni").textContent.trim()}})}
@@ -319,19 +319,25 @@
     if(r.cmd==="exp"){location.hash="record";setTimeout(()=>{const ty=$("rec-type"),tg=$("tg-rec");if(tg&&$("f-rec")&&$("f-rec").hidden)tg.click();if(ty){ty.value="out";ty.dispatchEvent(new Event("change",{bubbles:true}))}const a=$("rec-amt"),n=$("rec-name"),dt=$("rec-date");if(a){a.value=Math.round(r.amt).toLocaleString("id-ID");a.dispatchEvent(new Event("input",{bubbles:true}))}if(n){n.value=r.desc.slice(0,120);n.dispatchEvent(new Event("input",{bubbles:true}))}if(dt&&!dt.value)dt.value=today();toast(T("Choose the account and category, then save.","Pilih akun dan kategori, lalu simpan."));const c=$("rec-cat");if(c)c.focus()},250);return}
   }
   addEventListener("keydown",e=>{
-    if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="k"||e.key==="K")){if(document.querySelector("#tab-excel:not([hidden])")&&!e.shiftKey&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tab-excel"))return;e.preventDefault();e.stopPropagation();if(pal&&!pal.hidden)closePal();else openPal("");return}
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="f"||e.key==="F"||e.code==="KeyF")){if(document.querySelector("#tab-excel:not([hidden])")&&!e.shiftKey&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tab-excel"))return;e.preventDefault();e.stopPropagation();if(pal&&!pal.hidden)closePal();else openPal("");return}
     if(e.key==="Escape"&&pal&&!pal.hidden){e.preventDefault();e.stopImmediatePropagation();closePal()}
   },true);
   function addButtons(){
     const tb=document.querySelector(".topbar"),lb=$("launch-btn");if(tb&&lb&&!$("los-sbtn")){
-      const s=document.createElement("button");s.type="button";s.id="los-sbtn";s.className="launch-btn los-sbtn";s.title=T("Search (Ctrl+K)","Cari (Ctrl+K)");s.setAttribute("aria-label",s.title);
-      s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+T("Search","Cari")+'</span><kbd>Ctrl K</kbd>';s.onclick=()=>openPal("");
-      const c=document.createElement("button");c.type="button";c.id="los-cbtn";c.className="launch-btn los-cbtn";c.title=T("Quick capture","Tangkap cepat");c.setAttribute("aria-label",c.title);c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';c.onclick=()=>openPal("capture");
-      lb.parentNode.insertBefore(s,lb);lb.parentNode.insertBefore(c,lb);
+      const s=document.createElement("button");s.type="button";s.id="los-sbtn";s.className="launch-btn los-sbtn";s.title=T("Search (Ctrl+F)","Cari (Ctrl+F)");s.setAttribute("aria-label",s.title);
+      s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>'+T("Search","Cari")+'</span><kbd>Ctrl F</kbd>';s.onclick=()=>openPal("");
+      lb.parentNode.insertBefore(s,lb);
     }
-    if(!$("los-fab")){const f=document.createElement("button");f.type="button";f.id="los-fab";f.className="los-fab";f.setAttribute("aria-label",T("Quick capture","Tangkap cepat"));f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';f.onclick=()=>openPal("capture");document.body.appendChild(f)}
+    /* tombol (+) diganti jadi "kembali ke atas" (Teguh 2026-11-29), di kanan bawah untuk HP dan laptop; muncul setelah halaman digulir */
+    if(!$("los-fab")){const f=document.createElement("button");f.type="button";f.id="los-fab";f.className="los-fab los-top";f.title=T("Back to top","Kembali ke atas");f.setAttribute("aria-label",f.title);f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';f.onclick=toTop;document.body.appendChild(f);watchScroll()}
   }
-  function relabel(){const s=$("los-sbtn");if(s){s.title=T("Search (Ctrl+K)","Cari (Ctrl+K)");s.querySelector("span").textContent=T("Search","Cari")}const c=$("los-cbtn");if(c)c.title=T("Quick capture","Tangkap cepat")}
+  function relabel(){const s=$("los-sbtn");if(s){s.title=T("Search (Ctrl+F)","Cari (Ctrl+F)");s.querySelector("span").textContent=T("Search","Cari")}const f=$("los-fab");if(f){f.title=T("Back to top","Kembali ke atas");f.setAttribute("aria-label",f.title)}}
+  /* elemen yang sedang digulir bisa jendela atau kotak .main; yang terakhir digulir diingat */
+  var scrollEl=null;
+  function scrolledY(){const els=[document.scrollingElement,document.querySelector(".main"),scrollEl].filter(Boolean);return Math.max(0,...els.map(x=>x.scrollTop||0))}
+  function syncTop(){const f=$("los-fab");if(f)f.classList.toggle("show",scrolledY()>240)}
+  function watchScroll(){let raf=0;document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.nodeType===1&&t.scrollHeight-t.clientHeight>40&&!t.closest(".ov-body,.lpal,#xl-host,#tb-host,.ov-rc-rows"))scrollEl=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;syncTop()})},true);addEventListener("hashchange",()=>{scrollEl=null;setTimeout(syncTop,60)});syncTop()}
+  function toTop(){const sm=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";[document.scrollingElement,document.querySelector(".main"),scrollEl].forEach(x=>{if(x&&x.scrollTop>0)x.scrollTo({top:0,behavior:sm})});const f=$("los-fab");if(f)f.blur()}
 
   /* ---------- notifikasi pengingat (perangkat ini, saat Imperium terbuka) ---------- */
   function notifyCheck(force){
