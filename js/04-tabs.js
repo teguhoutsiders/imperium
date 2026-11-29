@@ -1507,9 +1507,9 @@
         const SP=(a,b)=>window.IMP_LTSPAN?IMP_LTSPAN(a,b):Math.abs(daysLeft(b)-daysLeft(a))+(ID?" hari":" days");
         const lab=d<0?SP(x.end,today())+(ID?" terlambat":" overdue"):d===0?(ID?"Habis hari ini":"Ends today"):SP(today(),x.end)+(ID?" lagi":" left");
         return '<div class="ov-row"><div class="grow"><div class="ttl">⏳ '+esc(x.name)+'</div><div class="meta"><span class="mono">'+(ID?"Habis ":"Ends ")+esc(fmtDate(x.end))+'</span></div></div><span class="mono '+cls+'" style="font-weight:600;white-space:nowrap">'+lab+'</span></div>';
-      }).join("")+lup.map(x=>{
-        const n=-daysLeft(x.start);
-        return '<div class="ov-row"><div class="grow"><div class="ttl">📅 '+esc(x.name)+'</div><div class="meta"><span class="mono">'+(ID?"Sejak ":"Since ")+esc(fmtDate(x.start))+'</span></div></div><span class="mono" style="font-weight:600;white-space:nowrap">'+(window.IMP_LTSPAN?IMP_LTSPAN(x.start,today()):Math.abs(n)+(ID?" hari":" days"))+'</span></div>';
+      }).join("")+lup.slice().sort((a,b)=>!!a.close-!!b.close).map(x=>{
+        const end=x.close||today(),n=Math.round(dayNum(end)-dayNum(x.start));
+        return '<div class="ov-row"><div class="grow"><div class="ttl">'+(x.close?'✔ ':'📅 ')+esc(x.name)+'</div><div class="meta"><span class="mono">'+(ID?"Sejak ":"Since ")+esc(fmtDate(x.start))+'</span>'+(x.close?'<span class="mono">'+(ID?"Closing ":"Closed ")+esc(fmtDate(x.close))+'</span>':'')+'</div></div><span class="mono" style="font-weight:600;white-space:nowrap">'+(window.IMP_LTSPAN?IMP_LTSPAN(x.start,end):Math.abs(n)+(ID?" hari":" days"))+'</span></div>';
       }).join("")+'</div>';
     }else rb='<p class="hint">Nothing tracked yet.</p>';
     html+=card("ren","Lead time","masa-aktif",rb);
@@ -1867,7 +1867,8 @@
   const ltCur=()=>(document.querySelector('input[name="lt-mode"]:checked')||{}).value||"down";
   function ltForm(){
     const up=ltCur()==="up";
-    $("lt-end-l").hidden=up;$("lt-cyc-l").hidden=up;
+    $("lt-end-l").hidden=up;$("lt-cyc-l").hidden=up;$("lt-close-l").hidden=!up;
+    $("lt-close-t").textContent=LTL("Closing date (broken / finished, optional)","Tanggal closing (rusak / selesai, opsional)");
     $("lt-start-t").textContent=up?LTL("Since date","Sejak tanggal"):LTL("Bought / start date (optional)","Tanggal beli / mulai (opsional)");
     $("sub-start").required=up;$("sub-end").required=!up;
     $("sub-name").placeholder=up?LTL("e.g. Unemployed since resigning","mis. Menganggur sejak resign"):LTL("e.g. Monthly data quota","mis. Kuota bulanan");
@@ -1892,11 +1893,12 @@
   const CYC={month:"Monthly",year:"Yearly",once:"One-time"};
   $("f-sub").addEventListener("submit",async e=>{
     e.preventDefault();
-    const mode=ltCur(),name=$("sub-name").value.trim(),start=$("sub-start").value,end=mode==="up"?"":$("sub-end").value;
+    const mode=ltCur(),name=$("sub-name").value.trim(),start=$("sub-start").value,end=mode==="up"?"":$("sub-end").value,close=mode==="up"?$("sub-close").value:"";
+    if(close&&start&&close<start){$("sub-close").setCustomValidity(LTL("Closing date must be on or after the start date","Tanggal closing harus sama atau setelah tanggal mulai"));$("sub-close").reportValidity();setTimeout(()=>$("sub-close").setCustomValidity(""),2500);return}
     if(!name||(mode==="up"&&!start)||(mode==="down"&&!end))return;
     if(mode==="down"&&start&&start>end){$("sub-end").setCustomValidity(LTL("Due date must be on or after the start date","Due date harus sama atau setelah tanggal mulai"));$("sub-end").reportValidity();setTimeout(()=>$("sub-end").setCustomValidity(""),2500);return}
     const c=parseAmt($("sub-cost").value);
-    const ok=await save("sub",editing.sub,{mode,grp:$("sub-grp").value.trim(),name,start,end,cycle:mode==="up"?"once":$("sub-cycle").value,cost:isNaN(c)?0:c,note:$("sub-note").value.trim()});
+    const ok=await save("sub",editing.sub,{mode,grp:$("sub-grp").value.trim(),name,start,end,cycle:mode==="up"?"once":$("sub-cycle").value,cost:isNaN(c)?0:c,note:$("sub-note").value.trim(),close});
     if(ok){ltReset();setEditing("sub",null,SL)}
   });
   $("sub-cancel").onclick=()=>{ltReset();setEditing("sub",null,SL)};
@@ -1908,10 +1910,12 @@
   $("sub-list").addEventListener("click",e=>{
     const r=e.target.closest("button[data-renew]");
     if(r){const s=items.find(i=>i.id===r.dataset.renew);if(s&&s.end)patch(s.id,{end:addCycle(s.end,s.cycle)});return}
+    const cl=e.target.closest("button[data-ltclose]");if(cl){const s=items.find(i=>i.id===cl.dataset.ltclose);if(s){const t=today();patch(s.id,{close:s.start&&s.start>t?s.start:t})}return}
+    const ro=e.target.closest("button[data-ltreopen]");if(ro){patch(ro.dataset.ltreopen,{close:""});return}
     const b=e.target.closest("button[data-edit]");if(!b)return;
     const s=items.find(i=>i.id===b.dataset.edit);if(!s)return;
     const rm=document.querySelector('input[name="lt-mode"][value="'+ltMode(s)+'"]');if(rm)rm.checked=true;ltForm();
-    $("sub-name").value=s.name||"";$("sub-grp").value=s.grp||"";$("sub-start").value=s.start||"";$("sub-end").value=s.end||"";$("sub-end").dataset.auto="";$("sub-cycle").value=s.cycle||"once";$("sub-cost").value=fmtIn(s.cost);$("sub-note").value=s.note||"";
+    $("sub-name").value=s.name||"";$("sub-grp").value=s.grp||"";$("sub-start").value=s.start||"";$("sub-end").value=s.end||"";$("sub-end").dataset.auto="";$("sub-cycle").value=s.cycle||"once";$("sub-cost").value=fmtIn(s.cost);$("sub-note").value=s.note||"";$("sub-close").value=s.close||"";
     setEditing("sub",s.id,SL);$("sub-name").focus();
   });
   let ltRolling=false;const ltOpen={},ltExp=new Set();
@@ -1928,7 +1932,8 @@
     if(!ltRolling&&ready){const roll=all.filter(s=>ltMode(s)==="down"&&s.end&&s.cycle&&s.cycle!=="once"&&daysLeft(s.end)<0);
       if(roll.length){ltRolling=true;Promise.all(roll.map(s=>{let st=s.start||"",en=s.end;while(daysLeft(en)<0){st=en;en=addCycle(en,s.cycle)}return patch(s.id,{start:st,end:en})})).finally(()=>{ltRolling=false})}}
     const dn=all.filter(s=>ltMode(s)==="down"&&s.end).sort((a,b)=>a.end.localeCompare(b.end));
-    const up=all.filter(s=>ltMode(s)==="up"&&s.start).sort((a,b)=>a.start.localeCompare(b.start));
+    /* yang sudah closing ditaruh di bawah, terbaru di atas */
+    const up=all.filter(s=>ltMode(s)==="up"&&s.start).sort((a,b)=>(!!a.close-!!b.close)||(a.close&&b.close?b.close.localeCompare(a.close):a.start.localeCompare(b.start)));
     const soon=dn.filter(s=>daysLeft(s.end)<=7).length;
     const c=$("c-masa");c.textContent=soon||(dn.length+up.length);c.classList.toggle("alert",soon>0);
     const el=$("sub-list");
@@ -1957,12 +1962,14 @@
     const sec=(ic,t,list,row)=>'<section class="lt-sec"><header class="lt-sec-h"><h3>'+ic+' '+t+'</h3><span class="count">'+list.length+'</span></header>'+grouped(list,row)+'</section>';
     if(dn.length)h+=sec("⏳",LTL("Days left","Hari lagi"),dn,rowDn);
     const rowUp=s=>{
-      const n=-daysLeft(s.start),fut=n<0,t=today();
-      const meta=['<span class="mono">'+LTL("Since ","Sejak ")+esc(fmtDate(s.start))+'</span>',s.note?'<span>'+esc(s.note)+'</span>':''];
-      const span=ltParts(fut?t:s.start,fut?s.start:t).map(p=>p[0]+' '+p[1]).join(" ");
+      const t=today(),cl=s.close||"",n=-daysLeft(s.start),fut=!cl&&n<0;
+      const meta=['<span class="mono">'+LTL("Since ","Sejak ")+esc(fmtDate(s.start))+'</span>',cl?'<span class="mono">'+LTL("Closed ","Closing ")+esc(fmtDate(cl))+'</span>':'',s.note?'<span>'+esc(s.note)+'</span>':''];
+      const span=cl?ltParts(s.start,cl).map(p=>p[0]+' '+p[1]).join(" "):ltParts(fut?t:s.start,fut?s.start:t).map(p=>p[0]+' '+p[1]).join(" ");
+      const days=cl?Math.round(dayNum(cl)-dayNum(s.start)):0;
       const op=ltExp.has(s.id);
-      return '<li class="mid lt-row lt-upx'+(op?' open':'')+'" data-ltx="'+esc(s.id)+'" tabindex="0" aria-expanded="'+op+'"><div class="lt-main"><div class="ttl">'+esc(s.name)+'</div><div class="lt-val">'+(fut?LTL("in ","dalam ")+esc(span):esc(span))+'</div><span class="lt-chev" aria-hidden="true">›</span></div>'
-        +'<div class="lt-det"><div class="meta">'+meta.join("")+'</div>'+acts(s)+'</div></li>';
+      const quick=cl?'<button class="ghost" data-ltreopen="'+esc(s.id)+'">'+LTL("Reopen","Buka lagi")+'</button>':(fut?'':'<button class="ghost" data-ltclose="'+esc(s.id)+'">'+LTL("Close today","Closing hari ini")+'</button>');
+      return '<li class="mid lt-row lt-upx'+(cl?' lt-closed':'')+(op?' open':'')+'" data-ltx="'+esc(s.id)+'" tabindex="0" aria-expanded="'+op+'"><div class="lt-main"><div class="ttl">'+esc(s.name)+(cl?' <span class="pill p-mute lt-cl-pill">✔ '+LTL("Closed","Closing")+'</span>':'')+'</div><div class="lt-val">'+(fut?LTL("in ","dalam ")+esc(span):esc(span))+'</div><span class="lt-chev" aria-hidden="true">›</span></div>'
+        +'<div class="lt-det">'+(cl?'<div class="lt-run"><span>'+LTL("Total usage: ","Total pemakaian: ")+'<b class="mono">'+days+'</b> '+LTL("days","hari")+' ('+esc(span)+')</span></div>':'')+'<div class="meta">'+meta.join("")+'</div>'+acts(s).replace('<div class="row-actions">','<div class="row-actions">'+quick)+'</div></li>';
     };
     if(up.length)h+=sec("📅",LTL("Days running","Hari berjalan"),up,rowUp);
     el.innerHTML=h;
@@ -2078,6 +2085,21 @@
     $("acct-name").value=a.name||"";$("acct-type").value=acctType(a.atype)[0];acctDreamUi();$("acct-dream").value=a.dream||"";$("acct-open").value=fmtIn(a.opening);$("acct-note").value=a.note||"";
     setEditing("acct",a.id,ACL);$("acct-name").focus();
   });
+  /* Urutkan tabel Keuangan (Teguh 2026-11-29): Terupdate, Nominal kecil, Nominal besar, A-Z, Z-A. Pilihan disimpan di perangkat ini per tabel. */
+  const FSORT_K="imp-fin-sort",FS_DEF={acct:"big",rec:"new",aset:"big",debt:"big"};
+  let finSort={};try{finSort=JSON.parse(localStorage.getItem(FSORT_K)||"{}")||{}}catch(_){}
+  const fsGet=k=>finSort[k]||FS_DEF[k];
+  const fsTime=x=>+(x.updated||x.created||0);
+  function sortBar(k){
+    const v=fsGet(k),O=[["new",TT("Latest update","Terupdate")],["low",TT("Lowest amount","Harga kecil")],["big",TT("Highest amount","Harga besar")],["az","A-Z"],["za","Z-A"]];
+    return '<div class="fsort"><label><span>'+TT("Sort","Urutkan")+'</span><select data-fsort="'+k+'" aria-label="'+TT("Sort","Urutkan")+'">'+O.map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join("")+'</select></label></div>';
+  }
+  function fsCmp(k,amt,name,time){
+    const v=fsGet(k),nm=(a,b)=>String(name(a)||"").localeCompare(String(name(b)||""),"id",{sensitivity:"base",numeric:true});
+    time=time||fsTime;
+    return (a,b)=>v==="low"?(amt(a)-amt(b))||nm(a,b):v==="big"?(amt(b)-amt(a))||nm(a,b):v==="az"?nm(a,b):v==="za"?nm(b,a):(time(b)-time(a))||nm(a,b);
+  }
+  document.addEventListener("change",e=>{const x=e.target.closest&&e.target.closest("select[data-fsort]");if(!x)return;finSort[x.dataset.fsort]=x.value;try{localStorage.setItem(FSORT_K,JSON.stringify(finSort))}catch(_){}renderFinance();const n=document.querySelector('select[data-fsort="'+x.dataset.fsort+'"]');if(n)n.focus()});
   function renderAccounts(){
     const el=$("acct-list");if(!el)return;acctDreamUi();
     const fs=byKind("fin"),as=accts(),ym=monthNow();
@@ -2085,7 +2107,8 @@
     $("acct-sum").innerHTML='<div class="stat net"><div class="k">Total balance</div><div class="v'+(tot<0?' neg':'')+'">'+signRp(tot)+'</div></div><div class="stat"><div class="k">Accounts</div><div class="v">'+as.length+'</div></div>';
     if(!ready){el.innerHTML='<div class="empty">Loading finance…</div>';return}
     if(!as.length){el.innerHTML='<div class="empty">No accounts yet. Add your cash, bank accounts and e-wallets so each record can say where the money moved.</div>';return}
-    el.innerHTML='<div class="group"><h4>'+TT("Accounts","Daftar account")+' · <span class="mono">'+rp(tot)+'</span></h4><ul class="list">'+as.map(a=>{
+    const asS=as.slice().sort(fsCmp("acct",a=>acctBal(a,fs),a=>a.name));
+    el.innerHTML=sortBar("acct")+'<div class="group"><h4>'+TT("Accounts","Daftar account")+' · <span class="mono">'+rp(tot)+'</span></h4><ul class="list">'+asS.map(a=>{
       const b=acctBal(a,fs),t=acctType(a.atype);
       let mi=0,mo=0;
       fs.forEach(f=>{if(!isTx(f)||f.acct!==a.id||(f.date||"").slice(0,7)!==ym)return;if(txDir(f)==="in")mi+=+f.amount||0;else mo+=+f.amount||0});
@@ -2149,8 +2172,10 @@
   $("rec-types").addEventListener("click",e=>{const b=e.target.closest("[data-rt]");if(!b)return;recType=b.dataset.rt;renderRecords()});
   $("rec-facct").addEventListener("change",e=>{recAcct=e.target.value;renderRecords()});
   const recAcctOk=f=>recAcct==="all"?true:recAcct==="none"?(isTx(f)&&!f.acct):(isTx(f)?f.acct===recAcct:(f.from===recAcct||f.to===recAcct));
-  function recRow(f){
+  function recTitle(f){if(isTr(f))return f.name||"Transfer";const inn=txDir(f)==="in",c=fcat(inn?"inc":"exp",f.cat);return f.name||(c?c.n:(inn?"Income":"Expense"))}
+  function recRow(f,withDate){
     const tr=isTr(f),inn=!tr&&txDir(f)==="in",meta=[];
+    if(withDate&&f.date)meta.push('<span class="mono">'+esc(fmtDate(f.date))+'</span>');
     let title;
     if(tr){
       const fa=acctById(f.from),ta=acctById(f.to);
@@ -2185,7 +2210,8 @@
     const net=inc-exp,cnt=base.length;
     $("rec-sum").innerHTML='<div class="stat"><div class="k">Income</div><div class="v pos">+'+rp(inc)+'</div></div><div class="stat"><div class="k">Expense</div><div class="v neg">−'+rp(exp)+'</div></div><div class="stat net"><div class="k">Total</div><div class="v'+(net<0?' neg':'')+'">'+(net>0?"+":"")+signRp(net)+'</div><div class="s">'+cnt+' '+TT(cnt===1?"record":"records","record")+'</div></div>';
     if(!ready){el.innerHTML='<div class="empty">Loading finance…</div>';return}
-    const list=base.filter(f=>recType==="all"||(recType==="tr"?isTr(f):(isTx(f)&&txDir(f)===recType))).sort(byDateDesc);
+    const rs=fsGet("rec"),byDay=rs==="new";
+    const list=base.filter(f=>recType==="all"||(recType==="tr"?isTr(f):(isTx(f)&&txDir(f)===recType))).sort(byDay?((a,b)=>byDateDesc(a,b)||(fsTime(b)-fsTime(a))):fsCmp("rec",f=>+f.amount||0,recTitle));
     if(!list.length){el.innerHTML='<div class="empty">'+(byKind("fin").some(isRec)?"No records match these filters.":"No records yet. Add your first income, expense or transfer.")+'</div>';return}
     const LIM=60,show=expanded.has("rec")?list:list.slice(0,LIM);
     let rows="",last="";
@@ -2193,11 +2219,12 @@
     list.forEach(f=>{const k=f.date||"";const d=day[k]||(day[k]={i:0,o:0});if(isTx(f)){if(txDir(f)==="in")d.i+=+f.amount||0;else d.o+=+f.amount||0}});
     for(const f of show){
       const k=f.date||"";
+      if(!byDay){rows+=recRow(f,true);continue}
       if(k!==last){last=k;const d=day[k];rows+='<li class="mid rec-day"><span class="hint">'+(k?esc(fmtDate(k)):"No date")+'</span><span class="mono">'+(d.i?'<span class="pos">+'+rp(d.i)+'</span> ':'')+(d.o?'<span class="neg">−'+rp(d.o)+'</span>':'')+'</span></li>'}
       rows+=recRow(f);
     }
     const more=list.length>LIM?'<button class="ghost" data-more="rec">'+(expanded.has("rec")?"Show less":TT("Show all "+list.length+" records","Tampilkan semua "+list.length+" record"))+'</button>':"";
-    el.innerHTML='<div class="group"><ul class="list">'+rows+'</ul>'+more+'</div>';
+    el.innerHTML=sortBar("rec")+'<div class="group"><ul class="list">'+rows+'</ul>'+more+'</div>';
   }
 
 
@@ -2320,15 +2347,17 @@
     if(!ready){el.innerHTML='<div class="empty">Loading finance…</div>';return}
     if(!as.length){el.innerHTML='<div class="empty">No assets yet. Add savings, vehicles, gold or anything you own.</div>';return}
     if(G[""])names.push("");
+    /* urutan grup ikut pilihan urutkan; "Tanpa grup" tetap paling bawah */
+    {const gt=g=>Math.max(0,...G[g].map(fsTime)),cmp=fsCmp("aset",gsum,g=>g,gt),noG=names.filter(g=>!g);names.splice(0,names.length,...names.filter(Boolean).sort(cmp),...noG)}
     const row=f=>'<li><div class="grow"><div class="ttl">'+esc(f.name)+'</div><div class="meta">'+(f.date?'<span class="mono">'+esc(fmtDate(f.date))+'</span>':'')+(f.note?'<span>'+esc(f.note)+'</span>':'')+'</div></div><span class="amt">'+rp(f.amount)+'</span>'+rowActs(f.id)+'</li>';
-    el.innerHTML=names.map(g=>{
+    el.innerHTML=sortBar("aset")+names.map(g=>{
       const sum=gsum(g),pct=A>0?Math.round(sum/A*100):0;
       const head=agEdit===g&&g?'<input class="ct-in" data-agin="'+esc(g)+'" maxlength="60" value="'+esc(g)+'" aria-label="'+TT("Group name","Nama grup")+'">'
         :'<span class="ag-name acn">'+(g?esc(g):TT("No group","Tanpa grup"))+'</span>';
       const tools=g?'<button type="button" class="ghost ag-btn" data-agren="'+esc(g)+'">'+TT("Rename","Ganti nama")+'</button>':'';
       return '<section class="group aset-grp"><div class="ag-h"><h4>'+head+'</h4><span class="ag-tot mono">'+rp(sum)+' · '+pct+'%</span></div>'
         +'<div class="bar ok ag-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
-        +'<ul class="list">'+G[g].slice().sort((a,b)=>(b.amount||0)-(a.amount||0)).map(row).join("")+'</ul>'
+        +'<ul class="list">'+G[g].slice().sort(fsCmp("aset",f=>+f.amount||0,f=>f.name)).map(row).join("")+'</ul>'
         +(g?'<div class="ag-foot">'+tools+'<button type="button" class="ghost ag-btn" data-agadd="'+esc(g)+'">+ '+TT("Add to this group","Tambah ke grup ini")+'</button></div>':'')+'</section>';
     }).join("");
   }
@@ -2355,9 +2384,9 @@
     fillCalcLiabs(liabs);
     if(!ready){el.innerHTML='<div class="empty">Loading finance…</div>';return}
     if(!liabs.length){el.innerHTML='<div class="empty">'+TT("No liabilities yet. Add a debt (loan or installment) or a recurring obligation such as a monthly oil change.","Belum ada liabilities. Tambahkan hutang (pinjaman atau cicilan) atau kewajiban rutin seperti ganti oli tiap bulan.")+'</div>';return}
-    let h="";
-    if(debts.length)h+='<div class="group"><h4>'+TT("Debts · remaining","Hutang · sisa")+' <span class="mono neg">−'+rp(L)+'</span></h4><div class="liabs">'+debts.sort((a,b)=>liabStats(b).rest-liabStats(a).rest).map(renderLiab).join("")+'</div></div>';
-    if(recs.length)h+='<div class="group"><h4>'+TT("Recurring obligations · per month","Kewajiban rutin · per bulan")+' <span class="mono">'+rp(recs.reduce((s,l)=>s+(+l.installment||0),0))+'</span></h4><div class="liabs">'+recs.sort((a,b)=>(+b.installment||0)-(+a.installment||0)).map(renderLiab).join("")+'</div></div>';
+    let h=sortBar("debt");
+    if(debts.length)h+='<div class="group"><h4>'+TT("Debts · remaining","Hutang · sisa")+' <span class="mono neg">−'+rp(L)+'</span></h4><div class="liabs">'+debts.sort(fsCmp("debt",l=>liabStats(l).rest,l=>l.name)).map(renderLiab).join("")+'</div></div>';
+    if(recs.length)h+='<div class="group"><h4>'+TT("Recurring obligations · per month","Kewajiban rutin · per bulan")+' <span class="mono">'+rp(recs.reduce((s,l)=>s+(+l.installment||0),0))+'</span></h4><div class="liabs">'+recs.sort(fsCmp("debt",l=>+l.installment||0,l=>l.name)).map(renderLiab).join("")+'</div></div>';
     el.innerHTML=h;
     placeEnt("pay");
     fillCalcLiabs(liabs);
