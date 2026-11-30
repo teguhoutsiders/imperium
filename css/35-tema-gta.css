@@ -79,3 +79,45 @@
 :root[data-ui="gta"] .main .ag-h .ag-tot{color:#0b5e33!important;text-shadow:none!important;font-weight:700}
 :root[data-ui="gta"] .main .group>h4 .mono{color:#0b5e33!important}
 :root[data-ui="gta"] .main .ag-h .ag-tot *{color:inherit!important}
+
+/* ===== Perapian menyeluruh tema Los Santos (2026-12-01) =====
+   Aturan dasarnya: teks yang langsung di atas langit terang = gelap tegas tanpa bayangan;
+   teks di dalam permukaan gelap (kartu, kotak isian, tombol, chip, menu bawah HP) = terang. */
+:root[data-ui="gta"] .main{--ink:#13221a;--muted:#2c3d33;color:#13221a;text-shadow:none!important}
+:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,
+  input,select,textarea,button,.chip,.kpi,.app,.cal-head,.cal,.cal-legend,.be-latih,.be-kotak,.ea-bar,.fb-tab,.filters .chip,.mo2-it,.ml-ed,.pe-bub,.fx-cd,.cdw,.timer-bar,#cd-bar,.los .card,.los-card,.note-card,.ncard,.ftile,.crumb-bar,.fsort select,.sw-laps,.xl-host,#xl-host){
+  --ink:#eef3ef;--muted:#b9c4bd;color:var(--ink)}
+:root[data-ui="gta"] .main :is(h1,h2,h3,h4,.formtitle,.set-h,.ov-sub,.group>h4){text-shadow:none}
+/* judul halaman besar tetap putih bergaris hitam (gaya layar misi), subjudul & breadcrumb gelap tegas */
+:root[data-ui="gta"] .view-title{color:#fff!important}
+:root[data-ui="gta"] :is(.view-sub,.crumb,.topbar p,.topbar .sub){color:#13221a!important;text-shadow:none!important;font-weight:600}
+:root[data-ui="gta"] .main>.panel>:is(.set-h,h3),:root[data-ui="gta"] .rcol>.set-h,:root[data-ui="gta"] .lcol>.set-h{color:#fff!important;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000!important}
+:root[data-ui="gta"] .main .hint:not(:is(.setcard,form.entry,.ovc,.empty) .hint){color:#22342a!important;font-weight:500}
+/* judul miring: beri ruang di ujung supaya huruf terakhir tidak terpotong */
+:root[data-ui="gta"] :is(.view-title,.ov-h h3,.set-h,.formtitle,.proj h3,.liab .ttl,.side-brand .mark,.ncard .ttl,.note-card .ttl,.nt-ttl,.ttl){padding-right:.22em}
+:root[data-ui="gta"] :is(.set-h,.formtitle){overflow:visible}
+/* kalender: satu panel gelap utuh */
+:root[data-ui="gta"] #tab-calendar .cal-head{background:rgba(20,24,22,.88);border-radius:6px 6px 0 0;padding:8px 10px;margin:0}
+:root[data-ui="gta"] #tab-calendar .cal{background:rgba(20,24,22,.88);padding:6px 10px 10px;margin:0}
+:root[data-ui="gta"] #tab-calendar .cal-legend{background:rgba(20,24,22,.88);border-radius:0 0 6px 6px;padding:4px 12px 12px;margin:0 0 12px}
+:root[data-ui="gta"] #tab-calendar .cal button.day{color:#eef3ef}
+:root[data-ui="gta"] #tab-calendar .cal :is(.dow,.wd,th){color:#b9c4bd}
+:root[data-ui="gta"] #tab-calendar .cal-title{color:#fff}
+/* menu bawah HP & tombol mengambang: gelap senada tema (bukan ungu) */
+:root[data-ui="gta"] #mnav{background:rgba(20,24,22,.94)!important;border-color:rgba(255,255,255,.12)!important;--ink:#eef3ef;--muted:#b9c4bd;--line:rgba(255,255,255,.1);--surface:#141917}
+:root[data-ui="gta"] :is(#to-top,.to-top,.fab-top){background:#3DDC84!important;color:#04130a!important}
+/* angka uang di daftar: ukuran sedikit lebih kecil di HP supaya tidak menabrak */
+@media (max-width:760px){
+  :root[data-ui="gta"] .view-title{font-size:30px!important}
+  :root[data-ui="gta"] .list :is(.amt){font-size:1.12em}
+  :root[data-ui="gta"] .row-actions button{letter-spacing:.02em}
+}
+
+@media (max-width:760px){
+  :root[data-ui="gta"] :is(button,.chip){letter-spacing:.02em!important}
+  :root[data-ui="gta"] #tab-files .factions{flex-wrap:wrap}
+  :root[data-ui="gta"] #tab-files .factions>button{flex:1 1 auto}
+}
+:root[data-ui="gta"] .ea-b:not(.on){color:#d5ddd8!important;opacity:1!important}
+:root[data-ui="gta"] .main :is(.ptbl-wrap,.list,.ovc,.setcard,.empty) .hint{color:#b9c4bd!important}
+:root[data-ui="gta"] :is(.ea-seg,.ea-in){background:rgba(20,24,22,.9)!important;border-color:rgba(255,255,255,.14)!important}

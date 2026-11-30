@@ -322,7 +322,7 @@
           if (kunci) return; kunci = true; var k = +b.dataset.k, ok = k === q[2]; if (ok) st.benar++; else st.salah.push(q); tandaiSeen(q); catat(function (s) { s.soal++; if (ok) s.benar++; }); try { window.dispatchEvent(new CustomEvent("imp-learn", { detail: { ok: ok } })); } catch (x) {}
           isi.querySelectorAll("[data-k]").forEach(function (x) { if (+x.dataset.k === q[2]) { x.style.background = "#1f7a45"; x.style.color = "#fff"; x.style.borderColor = "#1f7a45"; } });
           if (!ok) { b.style.background = "#a33b3b"; b.style.color = "#fff"; b.style.borderColor = "#a33b3b"; }
-          var u = isi.querySelector("[data-umpan]"); u.innerHTML = (ok ? "✓ Benar! " : "✗ Kurang tepat. Jawaban: <b>" + esc(q[1][q[2]]) + "</b>. ") + (q[4] ? '<div class="be-kotak" style="margin:6px 0;color:var(--kp-fg)">💡 ' + esc(q[4]) + "</div>" : "") + '<button type="button" class="fb-b" data-lanjut>' + (st.i + 1 >= st.s.length ? "Lihat hasil" : "Berikutnya") + "</button>";
+          var u = isi.querySelector("[data-umpan]"); u.innerHTML = (ok ? "✓ Benar! " : "✗ Kurang tepat. Jawaban: <b>" + esc(q[1][q[2]]) + "</b>. ") + (q[4] ? '<div class="be-kotak" style="margin:6px 0;color:var(--kp-fg)">💡 ' + esc(q[4]) + "</div>" : "") + '<button type="button" class="fb-b" data-lanjut>' + (st.i + 1 >= st.s.length ? "Lihat hasil" : "Berikutnya") + "</button>"; setTimeout(function () { var nb = u.querySelector("[data-lanjut]"); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 80);
           u.querySelector("[data-lanjut]").addEventListener("click", function () { st.i++; tampil(); }); }); });
       }
       awal();
