@@ -19,6 +19,44 @@
     if(!/^(\d+\.?\d*|\.\d+)$/.test(t))return null;var n=parseFloat(t);return neg?-n:n}
   function acc(v){var n=num(v);if(n==null)return String(v||"");var a=Math.abs(n),dec=Math.round(a*100)%100?2:0;
     var s=a.toLocaleString("id-ID",{minimumFractionDigits:dec,maximumFractionDigits:2});return (n<0?"−Rp ":"Rp ")+s}
+  /* ---- tanggal & waktu ala Excel (Teguh 2026-12-01) ----
+     Disimpan baku: "2026-12-01", "14:30", "2026-12-01 14:30". Ditampilkan: 01/12/2026, 14:30, 01/12/2026 14:30.
+     Bisa diketik bebas: 1/12/26, 01-12-2026, 2026-12-01, 1 des 2026, 14.30, 2:30 pm, 1430; Ctrl+; = hari ini, Ctrl+Shift+; = jam sekarang. */
+  var BLN={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+  function p2(n){return (n<10?"0":"")+n}
+  function okD(y,m,d){var x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d}
+  function pDate(t){t=String(t||"").trim().toLowerCase();if(!t)return null;var m,y,mo,d;
+    if((m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t))){y=+m[1];mo=+m[2];d=+m[3]}
+    else if((m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})$/.exec(t))){d=+m[1];mo=+m[2];y=+m[3]}
+    else if((m=/^(\d{1,2})[\s\-]+([a-z]{3})[a-z]*\.?[\s\-]+(\d{2}|\d{4})$/.exec(t))&&BLN[m[2]]){d=+m[1];mo=BLN[m[2]];y=+m[3]}
+    else if((m=/^(\d{1,2})[-\/.](\d{1,2})$/.exec(t))){d=+m[1];mo=+m[2];y=new Date().getFullYear()}
+    else if((m=/^(\d{1,2})[\s\-]+([a-z]{3})[a-z]*\.?$/.exec(t))&&BLN[m[2]]){d=+m[1];mo=BLN[m[2]];y=new Date().getFullYear()}
+    else if(t==="today"||t==="hari ini"){var n=new Date();y=n.getFullYear();mo=n.getMonth()+1;d=n.getDate()}
+    else return null;
+    if(y<100)y+=2000;return okD(y,mo,d)?y+"-"+p2(mo)+"-"+p2(d):null}
+  function pTime(t){t=String(t||"").trim().toLowerCase().replace(/\s+/g," ");if(!t)return null;var m,h,mi,ap;
+    if((m=/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*(am|pm)?$/.exec(t))){h=+m[1];mi=+m[2];ap=m[4]}
+    else if((m=/^(\d{1,2})\s*(am|pm)$/.exec(t))){h=+m[1];mi=0;ap=m[2]}
+    else if((m=/^(\d{3,4})$/.exec(t))){h=Math.floor(+m[1]/100);mi=+m[1]%100}
+    else if(t==="now"||t==="sekarang"){var n=new Date();h=n.getHours();mi=n.getMinutes()}
+    else return null;
+    if(ap){if(h<1||h>12)return null;if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0}
+    return h<24&&mi<60?p2(h)+":"+p2(mi):null}
+  function pDT(t){t=String(t||"").trim();if(!t)return null;var m=/^(.+?)[\sT]+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s*(?:am|pm))?|\d{1,2}\s*(?:am|pm))$/i.exec(t);
+    if(m){var d=pDate(m[1]),h=pTime(m[2]);if(d&&h)return d+" "+h}var d2=pDate(t);return d2?d2+" 00:00":null}
+  var PARSE={date:pDate,time:pTime,dt:pDT};
+  function fDate(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||"");return m?m[3]+"/"+m[2]+"/"+m[1]:iso}
+  function disp(f,v){if(v===""||v==null)return "";var n;
+    if(f==="date"){n=pDate(v);return n?fDate(n):String(v)}
+    if(f==="time"){n=pTime(v);return n||String(v)}
+    if(f==="dt"){n=pDT(v);return n?fDate(n)+" "+n.slice(11):String(v)}
+    return String(v)}
+  function isDT(f){return f==="date"||f==="time"||f==="dt"}
+  /* sel Normal yang diketik jelas berbentuk tanggal/waktu langsung diberi format itu (seperti Excel) */
+  function autoKind(v){v=String(v||"").trim();if(!v)return null;
+    if(/^\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\s+\d{1,2}:\d{2}/.test(v)||/^\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}/.test(v))return pDT(v)?"dt":null;
+    if(/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(v)||/^\d{4}-\d{2}-\d{2}$/.test(v)||/^\d{1,2}-\d{1,2}-\d{4}$/.test(v))return pDate(v)?"date":null;
+    if(/^\d{1,2}:\d{2}(:\d{2})?(\s*(am|pm))?$/i.test(v))return pTime(v)?"time":null;return null}
   function stOf(r,c){return (cur.st&&cur.st[r+","+c])||{}}
   var DW=150,DH=36;
   function cw(c){return (cur.cw&&+cur.cw[c])||DW}
@@ -33,7 +71,7 @@
   var CL={bg:"#FFF2CC",fc:"#C00000"};try{Object.assign(CL,JSON.parse(localStorage.getItem("imp-tabel-cl")||"{}"))}catch(_){}
   var BD={w:"1px",s:"solid",c:"#1f2937"};try{Object.assign(BD,JSON.parse(localStorage.getItem("imp-tabel-bd")||"{}"))}catch(_){}
   function bdVal(thick){return (thick?Math.max(2,parseInt(BD.w,10)+1)+"px":BD.w)+" "+BD.s+" "+BD.c}
-  function shown(r,c,v){var f=stOf(r,c).f;return f==="acc"&&v!==""?acc(v):v}
+  function shown(r,c,v){var f=stOf(r,c).f;return f==="acc"&&v!==""?acc(v):isDT(f)?disp(f,v):v}
   function rect(){if(!sel)return null;return {r1:Math.min(sel.r1,sel.r2),r2:Math.max(sel.r1,sel.r2),c1:Math.min(sel.c1,sel.c2),c2:Math.max(sel.c1,sel.c2)}}
   function T(en,id){return document.documentElement.lang==="id"?id:en}
 
@@ -47,14 +85,15 @@
     function bt(a,html,title){return '<button type="button" data-ta="'+a+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+html+"</button>"}
     function ik(d){return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="'+d+'"/></svg>'}
     return '<div class="tb-bar">'
-      +'<div class="tb-g"><select class="tb-pick" data-tpick aria-label="'+T("Choose table","Pilih tabel")+'">'+opts+'</select>'
-      +bt("new","+ "+T("New table","Tabel baru"),T("New table","Tabel baru"))+bt("ren","✎",T("Rename table","Ganti nama tabel"))+bt("del","🗑",T("Delete table","Hapus tabel"))+"</div>"
       +'<div class="tb-g">'+bt("al-left",ik("M2 3h12M2 6.5h8M2 10h12M2 13.5h8"),T("Align left","Rata kiri"))+bt("al-center",ik("M2 3h12M4 6.5h8M2 10h12M4 13.5h8"),T("Center","Rata tengah"))+bt("al-right",ik("M2 3h12M6 6.5h8M2 10h12M6 13.5h8"),T("Align right","Rata kanan"))+"</div>"
       +'<div class="tb-g tb-clrg"><label class="tb-clr" title="'+T("Fill color","Warna isi sel")+'"><span class="tb-clr-i">🪣</span><i class="tb-sw" style="background:'+esc(CL.bg)+'"></i><input type="color" data-fill value="'+esc(CL.bg)+'" aria-label="'+T("Fill color","Warna isi sel")+'"></label>'
       +bt("fill",T("Fill","Isi"),T("Apply fill color","Pakai warna isi"))
       +'<label class="tb-clr" title="'+T("Text color","Warna tulisan")+'"><span class="tb-clr-i"><b>A</b></span><i class="tb-sw" style="background:'+esc(CL.fc)+'"></i><input type="color" data-fcol value="'+esc(CL.fc)+'" aria-label="'+T("Text color","Warna tulisan")+'"></label>'
       +bt("fcol",T("Text","Tulisan"),T("Apply text color","Pakai warna tulisan"))+bt("clr-x","⨯",T("Remove colors","Hapus warna"))+"</div>"
-      +'<div class="tb-g">'+bt("f-normal",T("Normal","Normal"),T("Normal format","Format normal"))+bt("f-acc","Rp "+T("Accounting","Accounting"),T("Accounting (Rupiah)","Accounting (Rupiah)"))+"</div>"
+      +'<div class="tb-g">'+bt("f-normal",T("Normal","Normal"),T("Normal format","Format normal"))+bt("f-acc","Rp "+T("Accounting","Accounting"),T("Accounting (Rupiah)","Accounting (Rupiah)"))
+      +bt("f-date","📅 "+T("Date","Tanggal"),T("Date format dd/mm/yyyy · Ctrl+; = today","Format tanggal dd/mm/yyyy · Ctrl+; = hari ini"))
+      +bt("f-time","🕒 "+T("Time","Waktu"),T("Time format hh:mm · Ctrl+Shift+; = now","Format waktu jj:mm · Ctrl+Shift+; = jam sekarang"))
+      +bt("f-dt","📅🕒 "+T("Date & time","Tanggal & waktu"),T("Date and time format","Format tanggal dan waktu"))+"</div>"
       +'<div class="tb-g tb-bdg">'+bt("bd-all",ik("M2 2h12v12H2zM2 8h12M8 2v12"),T("All borders","Semua garis"))+bt("bd-m","▦ "+T("Borders","Border")+" ▾",T("Border options","Pilihan border"))+'<div class="tb-pop" data-pop hidden></div></div>'
       +'<div class="tb-g"><label class="tb-sz" title="'+T("Width of selected columns (px)","Lebar kolom terpilih (px)")+'">↔<input type="number" min="40" max="800" step="10" data-szw placeholder="'+DW+'"></label><label class="tb-sz" title="'+T("Height of selected rows (px)","Tinggi baris terpilih (px)")+'">↕<input type="number" min="24" max="400" step="4" data-szh placeholder="'+DH+'"></label>'+bt("sz-reset","↺",T("Reset size of selected columns/rows","Kembalikan ukuran kolom/baris terpilih"))+"</div>"
       +'<div class="tb-g">'+bt("row+","+ "+T("Row","Baris"),T("Add row below","Tambah baris di bawah"))+bt("col+","+ "+T("Column","Kolom"),T("Add column to the right","Tambah kolom di kanan"))
@@ -75,17 +114,25 @@
     });
     return h+"</tbody></table></div>";
   }
+  /* tab tabel di bawah seperti sheet Excel: klik = buka, klik dua kali = ganti nama, + = tabel baru, × = hapus */
+  function sheets(){return '<div class="tb-sheets" role="tablist" aria-label="'+T("Tables","Tabel")+'"><button type="button" class="tb-sh-add" data-ta="new" title="'+T("New table","Tabel baru")+'" aria-label="'+T("New table","Tabel baru")+'">+</button><div class="tb-sh-list">'
+    +books.map(function(b){var on=cur&&b.id===cur.id;return '<div class="tb-sh'+(on?" on":"")+'" role="tab" aria-selected="'+on+'" data-sheet="'+esc(b.id)+'" title="'+T("Double-click to rename","Klik dua kali untuk ganti nama")+'"><span class="tb-sh-n">'+esc(b.name)+"</span>"+(on?'<button type="button" class="tb-sh-x" data-ta="del" title="'+T("Delete table","Hapus tabel")+'" aria-label="'+T("Delete table","Hapus tabel")+'">×</button>':"")+"</div>"}).join("")+"</div></div>"}
+  function renameSheet(el){var b=books.find(function(x){return x.id===el.dataset.sheet});if(!b)return;var n=el.querySelector(".tb-sh-n");
+    var inp=document.createElement("input");inp.className="tb-sh-in";inp.value=b.name;inp.maxLength=60;n.replaceWith(inp);inp.focus();inp.select();
+    function done(ok){if(inp._d)return;inp._d=1;var v=inp.value.trim();if(ok&&v&&v!==b.name){b.name=v.slice(0,60);b.t=Date.now();if(b===cur)save();else{var d=JSON.parse(JSON.stringify(b)),id=d.id;delete d.id;if(window.IMP_DOC_SAVE)window.IMP_DOC_SAVE(id,d)}}render()}
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();done(true)}else if(e.key==="Escape"){e.preventDefault();done(false)}e.stopPropagation()});
+    inp.addEventListener("blur",function(){done(true)})}
   function render(){
     if(!cur){host.innerHTML='<div class="empty">'+T("Loading…","Memuat…")+"</div>";return}
     var a=document.activeElement,keep=a&&host.contains(a)&&a.dataset?{r:a.dataset.r,c:a.dataset.c,hc:a.dataset.hc}:null;
-    host.innerHTML=toolbar()+grid()+'<p class="hint tb-hint">'+T("Click a cell to type. Enter = down, Tab = right, arrows move. Shift+click or drag to select several cells, then use the buttons above. Click a column header area or row number to select it.","Klik sel untuk mengetik. Enter = turun, Tab = kanan, panah untuk pindah. Shift+klik atau seret untuk memilih beberapa sel, lalu pakai tombol di atas. Klik nomor baris atau tepi header untuk memilih baris/kolom.")+"</p>";
+    host.innerHTML=toolbar()+grid()+sheets()+'<p class="hint tb-hint">'+T("Click a cell to type. Enter = down, Tab = right, arrows move. Shift+click or drag to select several cells, then use the buttons above. Click a column header area or row number to select it. Type dates/times freely (1/12/26, 14.30, 2:30 pm); Ctrl+; = today, Ctrl+Shift+; = now. Other tables are in the tabs below: double-click to rename.","Klik sel untuk mengetik. Enter = turun, Tab = kanan, panah untuk pindah. Shift+klik atau seret untuk memilih beberapa sel, lalu pakai tombol di atas. Klik nomor baris atau tepi header untuk memilih baris/kolom. Tanggal/waktu bisa diketik bebas (1/12/26, 14.30, 2:30 pm); Ctrl+; = tanggal hari ini, Ctrl+Shift+; = jam sekarang. Tabel lain ada di tab bawah: klik dua kali untuk ganti nama.")+"</p>";
     paint();
     if(keep){var q=keep.hc!=null?'[data-hc="'+keep.hc+'"]':'input.tb-in[data-r="'+keep.r+'"][data-c="'+keep.c+'"]',x=host.querySelector(q);if(x){x.focus({preventScroll:true})}}
   }
   function paint(){var R=rect();host.querySelectorAll("td[data-r]").forEach(function(td){var r=+td.dataset.r,c=+td.dataset.c;td.classList.toggle("on",!!R&&r>=R.r1&&r<=R.r2&&c>=R.c1&&c<=R.c2);td.classList.toggle("cur",!!sel&&r===sel.r2&&c===sel.c2)});
     if(R){var st0=stOf(R.r1,R.c1),al0=st0.al||(st0.f==="acc"?"right":"left"),f0=st0.f==="acc"?"acc":"normal";
       ["left","center","right"].forEach(function(k){var b=host.querySelector('[data-ta="al-'+k+'"]');if(b)b.classList.toggle("on",al0===k)});
-      ["normal","acc"].forEach(function(k){var b=host.querySelector('[data-ta="f-'+k+'"]');if(b)b.classList.toggle("on",f0===k)})}
+      f0=st0.f||"normal";["normal","acc","date","time","dt"].forEach(function(k){var b=host.querySelector('[data-ta="f-'+k+'"]');if(b)b.classList.toggle("on",f0===k)})}
     host.querySelectorAll("th[data-ch]").forEach(function(th){var c=+th.dataset.ch;th.classList.toggle("on",!!R&&c>=R.c1&&c<=R.c2)});
     host.querySelectorAll("th[data-rh]").forEach(function(th){var r=+th.dataset.rh;th.classList.toggle("on",!!R&&r>=R.r1&&r<=R.r2)});szFill()}
   function cellInput(r,c){return host.querySelector('input.tb-in[data-r="'+r+'"][data-c="'+c+'"]')}
@@ -103,13 +150,14 @@
     var R=rect();
     if(a==="new"){flush();var b=blank(T("Table ","Tabel ")+(books.length+1));books.push(b);cur=b;sel=null;try{localStorage.setItem(LS,b.id)}catch(_){}save();render();return}
     if(a==="ren"){var n=prompt(T("Table name","Nama tabel"),cur.name);if(n&&n.trim()){cur.name=n.trim().slice(0,60);save();render()}return}
-    if(a==="del"){if(btn.dataset.arm!=="1"){btn.dataset.arm="1";btn.textContent=T("Delete?","Hapus?");btn.classList.add("arm");setTimeout(function(){if(btn.isConnected){btn.dataset.arm="";btn.textContent="🗑";btn.classList.remove("arm")}},2500);return}
+    if(a==="del"){if(btn.dataset.arm!=="1"){btn.dataset.arm="1";btn.textContent=T("Delete?","Hapus?");btn.classList.add("arm");setTimeout(function(){if(btn.isConnected){btn.dataset.arm="";btn.textContent="×";btn.classList.remove("arm")}},2500);return}
       var id=cur.id;books=books.filter(function(b){return b.id!==id});clearTimeout(timer);dirty=false;if(window.IMP_DOC_DEL)window.IMP_DOC_DEL(id);
       if(!books.length){books=[blank()];cur=books[0];save()}else cur=books[0];sel=null;render();return}
-    if(/^al-/.test(a)||a==="f-acc"||a==="f-normal")R=target();
+    if(/^al-/.test(a)||/^f-/.test(a))R=target();
     if(/^al-/.test(a)){var al=a.slice(3);if(!R){status(T("Select cells first","Pilih sel dulu"));return}apply(function(o){o.al=al});
       if(R.r1===0&&R.r2===cur.rows.length-1){for(var c=R.c1;c<=R.c2;c++)cur.cols[c].al=al;save();render()}return}
-    if(a==="f-acc"||a==="f-normal"){if(!R){status(T("Select cells first","Pilih sel dulu"));return}var f=a==="f-acc"?"acc":"normal";
+    if(/^f-/.test(a)){if(!R){status(T("Select cells first","Pilih sel dulu"));return}var f=a.slice(2);
+      if(isDT(f))for(var rr=R.r1;rr<=R.r2;rr++)for(var c4=R.c1;c4<=R.c2;c4++){var ov=cur.rows[rr]&&cur.rows[rr][c4];if(ov){var pv=PARSE[f](ov);if(pv)cur.rows[rr][c4]=pv}}
       apply(function(o){o.f=f;if(f==="acc"&&!o.al)o.al="right";if(f==="normal"&&o.al==="right")delete o.al});return}
     if(a==="fill"||a==="fcol"||a==="clr-x"){R=target();if(!R){status(T("Select cells first","Pilih sel dulu"));return}
       var fullCol=R.r1===0&&R.r2===cur.rows.length-1;
@@ -180,11 +228,13 @@
     else{var h=Math.round(Math.max(24,Math.min(400,rz.v0+e.clientY-rz.y0)));rz.v=h;rz.tr.style.height=h+"px";cur.rh=cur.rh||{};cur.rh[rz.i]=h}});
   function endRz(){if(!rz)return;document.documentElement.classList.remove("tb-rzc","tb-rzr");var moved=rz.v!=null;rz=null;if(moved){save();szFill()}}
   host.addEventListener("pointerup",endRz);host.addEventListener("pointercancel",endRz);
-  host.addEventListener("dblclick",function(e){var cr=e.target.closest("[data-cr]"),rr=e.target.closest("[data-rr]");
+  host.addEventListener("dblclick",function(e){var sh=e.target.closest("[data-sheet]");if(sh&&!e.target.closest(".tb-sh-x,.tb-sh-in")){renameSheet(sh);return}
+    var cr=e.target.closest("[data-cr]"),rr=e.target.closest("[data-rr]");
     if(cr){if(cur.cw)delete cur.cw[+cr.dataset.cr];save();render()}else if(rr){if(cur.rh)delete cur.rh[+rr.dataset.rr];save();render()}});
   /* ---------- event ---------- */
   var drag=null;
   host.addEventListener("click",function(e){var b=e.target.closest("[data-ta]");if(b){act(b.dataset.ta,b);return}
+    var sh=e.target.closest("[data-sheet]");if(sh&&!e.target.closest(".tb-sh-in")){if(cur&&sh.dataset.sheet!==cur.id){flush();cur=books.find(function(x){return x.id===sh.dataset.sheet})||cur;sel=null;try{localStorage.setItem(LS,cur.id)}catch(_){}render()}return}
     if(e.target.closest("[data-all]")){sel={r1:0,c1:0,r2:cur.rows.length-1,c2:cur.cols.length-1};paint();return}
     if(e.target.closest("[data-cr],[data-rr]"))return;
     var rh=e.target.closest("[data-rh]");if(rh){var r=+rh.dataset.rh;if(e.shiftKey&&sel){sel.r2=r;sel.c1=0;sel.c2=cur.cols.length-1}else sel={r1:r,r2:r,c1:0,c2:cur.cols.length-1};paint();return}
@@ -196,10 +246,13 @@
   document.addEventListener("mouseup",function(){drag=null});
   host.addEventListener("focusin",function(e){var x=e.target;editing=true;
     if(x.classList.contains("tb-h")){var hc=+x.dataset.hc;sel={r1:0,r2:cur.rows.length-1,c1:hc,c2:hc};lastEdit=null;paint();return}
-    if(x.classList.contains("tb-in")){var r=+x.dataset.r,c=+x.dataset.c,v=cur.rows[r][c]||"";if(x.value!==v)x.value=v;
+    if(x.classList.contains("tb-in")){var r=+x.dataset.r,c=+x.dataset.c,v=cur.rows[r][c]||"",f1=stOf(r,c).f;if(isDT(f1)){v=disp(f1,v);if(cur.rows[r][c]!==v&&x._dtRaw==null)x._dtRaw=1}if(x.value!==v)x.value=v;
       if(!sel||drag||(sel.r1===sel.r2&&sel.c1===sel.c2)){if(!(sel&&sel.r1!==sel.r2||sel&&sel.c1!==sel.c2))sel={r1:r,c1:c,r2:r,c2:c}}paint()}});
   host.addEventListener("focusout",function(e){var x=e.target;editing=false;
-    if(x.classList.contains("tb-in")){var r=+x.dataset.r,c=+x.dataset.c,v=cur.rows[r]?cur.rows[r][c]||"":"";if(stOf(r,c).f==="acc"){x.value=shown(r,c,v);x.classList.toggle("neg",(num(v)||0)<0)}}
+    if(x.classList.contains("tb-in")){var r=+x.dataset.r,c=+x.dataset.c,v=cur.rows[r]?cur.rows[r][c]||"":"",f2=stOf(r,c).f;x._dtRaw=null;
+      if(!f2&&v){var ak=autoKind(v);if(ak){cur.st=cur.st||{};cur.st[r+","+c]=Object.assign({},cur.st[r+","+c]||{},{f:ak});f2=ak;save()}}
+      if(isDT(f2)&&v){var nv2=PARSE[f2](v);if(nv2&&nv2!==v){cur.rows[r][c]=nv2;v=nv2;save()}x.value=shown(r,c,v);x.classList.toggle("tb-bad",!nv2)}
+      if(f2==="acc"){x.value=shown(r,c,v);x.classList.toggle("neg",(num(v)||0)<0)}}
     if(x.classList.contains("tb-h")){var ci=+x.dataset.hc,nv=x.value.trim()||T("Column ","Kolom ")+(ci+1);if(x.value!==nv)x.value=nv;if(cur.cols[ci]&&cur.cols[ci].h!==nv){cur.cols[ci].h=nv;save()}}
     setTimeout(function(){if(!host.contains(document.activeElement))flush()},0)});
   host.addEventListener("input",function(e){var x=e.target;
@@ -215,6 +268,8 @@
     if(e.key==="ArrowRight"&&(all||pos===len||e.shiftKey)){e.preventDefault();go(r,c+1,e.shiftKey);return}
     if(e.key==="ArrowLeft"&&(all||pos===0||e.shiftKey)){e.preventDefault();go(r,c-1,e.shiftKey);return}
     if((e.key==="Delete"||e.key==="Backspace")&&sel&&(sel.r1!==sel.r2||sel.c1!==sel.c2)){e.preventDefault();var R=rect();for(var i=R.r1;i<=R.r2;i++)for(var j=R.c1;j<=R.c2;j++)cur.rows[i][j]="";save();render();return}
+    if((e.ctrlKey||e.metaKey)&&(e.key===";"||e.key===":"||e.code==="Semicolon")){e.preventDefault();var nw=new Date(),tm=e.shiftKey,ins=tm?p2(nw.getHours())+":"+p2(nw.getMinutes()):p2(nw.getDate())+"/"+p2(nw.getMonth()+1)+"/"+nw.getFullYear();
+      var s0=x.selectionStart,s1=x.selectionEnd;x.value=x.value.slice(0,s0)+ins+x.value.slice(s1);try{x.setSelectionRange(s0+ins.length,s0+ins.length)}catch(_){}cur.rows[r][c]=x.value;lastEdit={r:r,c:c,t:Date.now()};save();return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="e"){e.preventDefault();act("al-center");return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="l"){e.preventDefault();act("al-left");return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="r"){e.preventDefault();act("al-right");return}

@@ -85,3 +85,18 @@
 /* ---------- Account pilihan di Ringkasan ---------- */
 #acct-list .acct-ov.on{color:var(--warn);font-weight:600}
 #tab-overview .ov-acct-pick{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
+
+/* ---------- Tabel: tab tabel di bawah seperti sheet Excel ---------- */
+#tab-tabel .tb-wrap{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#tab-tabel .tb-sheets{display:flex;align-items:stretch;gap:2px;margin-top:-11px;padding:0 6px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--surface);min-height:36px}
+#tab-tabel .tb-sh-add{flex:none;width:34px;font:600 18px/1 inherit;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:8px;margin:3px 2px}
+#tab-tabel .tb-sh-add:hover{background:var(--sunk,rgba(0,0,0,.06));color:var(--ink)}
+#tab-tabel .tb-sh-list{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;min-width:0}
+#tab-tabel .tb-sh{display:flex;align-items:center;gap:4px;padding:0 14px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;user-select:none}
+#tab-tabel .tb-sh:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#tab-tabel .tb-sh.on{color:var(--accent);font-weight:700;border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#tab-tabel .tb-sh-x{border:0;background:transparent;color:inherit;font-size:15px;line-height:1;padding:2px 4px;border-radius:5px;cursor:pointer;opacity:.7}
+#tab-tabel .tb-sh-x:hover{opacity:1;background:color-mix(in srgb,var(--crit) 20%,transparent)}
+#tab-tabel .tb-sh-x.arm{opacity:1;color:#fff;background:var(--crit);font-size:12px;padding:2px 6px}
+#tab-tabel .tb-sh-in{font:inherit;font-size:13px;width:140px;padding:3px 6px;border-radius:6px;border:1px solid var(--accent);background:var(--bg);color:var(--ink)}
+#tab-tabel .tb-in.tb-bad{text-decoration:underline wavy var(--crit)}
