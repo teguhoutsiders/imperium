@@ -100,3 +100,15 @@
 #tab-tabel .tb-sh-x.arm{opacity:1;color:#fff;background:var(--crit);font-size:12px;padding:2px 6px}
 #tab-tabel .tb-sh-in{font:inherit;font-size:13px;width:140px;padding:3px 6px;border-radius:6px;border:1px solid var(--accent);background:var(--bg);color:var(--ink)}
 #tab-tabel .tb-in.tb-bad{text-decoration:underline wavy var(--crit)}
+
+/* ---------- Pengaturan › Animasi loading ---------- */
+#sp-card .sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+#sp-card .sp-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:6px 6px 9px;border-radius:14px;border:2px solid var(--line);background:var(--inner);text-align:center}
+#sp-card .sp-tile:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+#sp-card .sp-tile.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+#sp-card .sp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#sp-card .sp-box{position:relative;display:block;height:118px;border-radius:10px;overflow:hidden;margin-bottom:6px;pointer-events:none}
+#sp-card .sp-box .imp-sp{--pz:.34}
+#sp-card .sp-tile b{font-size:13px}
+#sp-card .sp-tile small{font-size:11.5px;color:var(--muted);line-height:1.3}
+@media (max-width:560px){#sp-card .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
