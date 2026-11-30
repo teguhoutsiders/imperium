@@ -1,0 +1,84 @@
+/* ==== Teman layar / pet (Teguh 2026-12-01) ==== */
+#imp-pet{position:fixed;right:22px;bottom:18px;z-index:60;width:var(--pz,96px);height:var(--pz,96px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;--ex:0px;--ey:0px}
+#imp-pet.is-drag{cursor:grabbing}
+.pe .pe-body{position:absolute;inset:0;transform-origin:50% 92%;animation:peBreath 3.2s ease-in-out infinite}
+.pe .pe-body svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#imp-pet.pe-flip .pe-body svg{transform:scaleX(-1)}
+.pe .pe-shadow{position:absolute;left:22%;right:22%;bottom:-4px;height:8px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);animation:peShadow 3.2s ease-in-out infinite}
+/* mata: mengikuti kursor + berkedip */
+.pe .pe-eyes{transform:translate(var(--ex),var(--ey));transition:transform .12s ease-out}
+.pe .pe-eye{animation:peBlink 4.6s infinite}
+.pe .pe-eye+.pe-eye{animation-delay:.02s}
+.pe .pe-shut,.pe .pe-mo{display:none}
+/* bagian yang bergerak sendiri */
+.pe-ember .pe-flick{transform-origin:50% 90%;animation:peFlick .9s ease-in-out infinite alternate}
+.pe-bolt .pe-bulb{animation:peGlow 1.6s ease-in-out infinite}
+.pe-bolt .pe-ant{transform-origin:50px 22px;animation:peSway 2.6s ease-in-out infinite}
+.pe-mochi .pe-tail{transform-origin:76px 76px;animation:peTail 1.4s ease-in-out infinite alternate}
+.pe-pip .pe-wing-l{transform-origin:28px 52px;animation:peWingL 1.8s ease-in-out infinite}
+.pe-pip .pe-wing-r{transform-origin:72px 52px;animation:peWingR 1.8s ease-in-out infinite}
+.pe-lumi .pe-body{animation:peFloat 3s ease-in-out infinite}
+.pe-lumi .pe-arm-l{transform-origin:20px 58px;animation:peWingL 2.4s ease-in-out infinite}
+.pe-lumi .pe-arm-r{transform-origin:80px 58px;animation:peWingR 2.4s ease-in-out infinite}
+.pe-bolt .pe-arm-l{transform-origin:22px 73px;animation:peWingL 2.2s ease-in-out infinite}
+.pe-bolt .pe-arm-r{transform-origin:78px 73px;animation:peWingR 2.2s ease-in-out infinite}
+/* mengetik: memantul cepat, mulut terbuka */
+#imp-pet.is-type .pe-body{animation:peType .28s ease-in-out infinite}
+#imp-pet.is-type .pe-mouth,#imp-pet.is-hop .pe-mouth,#imp-pet.is-pet .pe-mouth{display:none}
+#imp-pet.is-type .pe-mo,#imp-pet.is-hop .pe-mo,#imp-pet.is-pet .pe-mo{display:inline}
+#imp-pet.is-type .pe-wing-l,#imp-pet.is-type .pe-arm-l{animation-duration:.3s}
+#imp-pet.is-type .pe-wing-r,#imp-pet.is-type .pe-arm-r{animation-duration:.3s}
+/* ganti menu: lompat */
+#imp-pet.is-hop .pe-body{animation:peHop .7s cubic-bezier(.3,0,.4,1)}
+#imp-pet.is-hop .pe-shadow{animation:peHopSh .7s cubic-bezier(.3,0,.4,1)}
+/* dielus: mata senang, pipi merah */
+#imp-pet.is-pet .pe-eyes{display:none}
+#imp-pet.is-pet .pe-shut{display:inline}
+#imp-pet.is-pet .pe-shut path{transform:scaleY(-1);transform-box:fill-box;transform-origin:center}
+#imp-pet.is-pet .pe-bl{opacity:.95}
+/* tidur */
+#imp-pet.is-sleep .pe-eyes{display:none}
+#imp-pet.is-sleep .pe-shut{display:inline}
+#imp-pet.is-sleep .pe-body{animation:peSleep 4s ease-in-out infinite}
+.pe-zz{position:absolute;right:-4px;top:-6px;pointer-events:none;display:none;font:700 14px/1 system-ui,sans-serif;color:var(--ink,#fff)}
+#imp-pet.is-sleep .pe-zz{display:block}
+.pe-zz i{position:absolute;font-style:normal;opacity:0;animation:peZ 3s ease-in infinite}
+.pe-zz i:nth-child(2){animation-delay:1s;font-size:16px}.pe-zz i:nth-child(3){animation-delay:2s;font-size:19px}
+/* hati saat dielus */
+.pe-hearts{position:absolute;inset:0;pointer-events:none}
+.pe-hearts i{position:absolute;bottom:60%;font-style:normal;color:#ff5c8a;font-size:15px;opacity:0;animation:peHeart 1.4s ease-out forwards}
+/* balon bicara */
+.pe-bub{position:absolute;bottom:calc(100% + 6px);right:6px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 11px;border-radius:12px 12px 4px 12px;font:600 12.5px/1.25 system-ui,sans-serif;
+  background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,rgba(0,0,0,.15));box-shadow:0 8px 20px rgba(0,0,0,.3);animation:peBub .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.pe-bub[hidden]{display:none}
+/* tombol sembunyikan */
+.pe-x{position:absolute;top:-4px;left:-4px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line,rgba(0,0,0,.2));background:var(--surface,#fff);color:var(--muted,#555);font-size:13px;line-height:1;padding:0;cursor:pointer;opacity:0;transition:opacity .2s;z-index:2}
+#imp-pet:hover .pe-x{opacity:1}
+@media (hover:none){.pe-x{opacity:.65}}
+@keyframes peBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes peShadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.06)}}
+@keyframes peBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes peFlick{from{transform:scale(1,1) skewX(-2deg)}to{transform:scale(.97,1.05) skewX(2deg)}}
+@keyframes peGlow{50%{opacity:.45}}
+@keyframes peSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes peTail{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes peWingL{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+@keyframes peWingR{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes peFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes peType{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(.98,1.03)}}
+@keyframes peHop{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.12,.86)}45%{transform:translateY(-28%) scale(.94,1.08)}72%{transform:translateY(0) scale(1.08,.92)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes peHopSh{45%{transform:scaleX(.6);opacity:.5}}
+@keyframes peSleep{0%,100%{transform:scale(1,1) rotate(0)}50%{transform:scale(1.04,.95) rotate(-2deg)}}
+@keyframes peZ{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}100%{opacity:0;transform:translate(14px,-26px)}}
+@keyframes peHeart{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-44px) scale(1.1)}}
+@keyframes peBub{from{transform:scale(.6) translateY(6px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#imp-pet *{animation:none!important}}
+/* Pengaturan › Teman layar */
+#pe-card .pe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+#pe-card .pe-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--inner);text-align:center}
+#pe-card .pe-tile:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+#pe-card .pe-tile.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+#pe-card .pe-mini{position:relative;display:grid;place-items:center;width:64px;height:64px;font-size:30px;margin-bottom:4px}
+#pe-card .pe-tile b{font-size:13px}
+#pe-card .pe-tile small{font-size:11.5px;color:var(--muted);line-height:1.3}
+@media (max-width:560px){#pe-card .pe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

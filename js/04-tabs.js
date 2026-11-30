@@ -3023,6 +3023,7 @@
       {const xb=items.find(i=>i.id==="excelbos");if(xb&&window.IMP_XLBOS_SYNC)window.IMP_XLBOS_SYNC(xb)}
       if(window.IMP_TBL_SYNC)window.IMP_TBL_SYNC(items.filter(i=>i.kind==="tabel"));
       if(window.IMP_ML_SYNC)window.IMP_ML_SYNC(items.find(i=>i.id==="menulabels")||null);
+      if(window.IMP_PET_SYNC)window.IMP_PET_SYNC(items.find(i=>i.id==="pet")||null);
       if(window.IMP_MLOCK_SYNC)window.IMP_MLOCK_SYNC(items.find(i=>i.id==="menulock"));
       ready=true;
       syncPrefsFromStore();
