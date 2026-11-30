@@ -148,3 +148,26 @@
   #be-root button,#ie-root button{scroll-margin-bottom:calc(var(--navh,84px) + 24px)}
 }
 @media (max-width:760px){#tab-files .factions>*{min-width:0;max-width:100%;box-sizing:border-box}#tab-files .factions>button{white-space:normal;line-height:1.15;padding-inline:8px}#tab-files .fbar{min-width:0;max-width:100%}}
+
+/* ---------- Ringkasan: pegangan ubah ukuran kartu (js/38) ---------- */
+@media (min-width:1000px){
+  #tab-overview .ov.ovl-free{align-content:stretch!important;align-items:stretch!important}
+  #tab-overview .ov.ovl-free>.ovc{position:relative;overflow:hidden!important}
+  #tab-overview .ov.ovl-free>.ovc[hidden]{display:none!important}
+  .ovl-h{position:absolute;z-index:4;opacity:0;transition:opacity .15s}
+  #tab-overview .ovc:hover>.ovl-h,#tab-overview .ovc.ovl-act>.ovl-h{opacity:1}
+  .ovl-n,.ovl-s{left:18px;right:18px;height:10px;cursor:ns-resize}.ovl-n{top:-2px}.ovl-s{bottom:-2px}
+  .ovl-e,.ovl-w{top:18px;bottom:18px;width:10px;cursor:ew-resize}.ovl-e{right:-2px}.ovl-w{left:-2px}
+  .ovl-ne,.ovl-nw,.ovl-se,.ovl-sw{width:16px;height:16px}
+  .ovl-ne{top:-2px;right:-2px;cursor:nesw-resize}.ovl-sw{bottom:-2px;left:-2px;cursor:nesw-resize}
+  .ovl-nw{top:-2px;left:-2px;cursor:nwse-resize}.ovl-se{bottom:-2px;right:-2px;cursor:nwse-resize}
+  .ovl-n::after,.ovl-s::after{content:"";position:absolute;left:50%;top:3px;width:34px;height:4px;margin-left:-17px;border-radius:4px;background:var(--accent)}
+  .ovl-e::after,.ovl-w::after{content:"";position:absolute;top:50%;left:3px;height:34px;width:4px;margin-top:-17px;border-radius:4px;background:var(--accent)}
+  .ovl-ne::after,.ovl-nw::after,.ovl-se::after,.ovl-sw::after{content:"";position:absolute;inset:3px;border-radius:3px;background:var(--surface);border:2px solid var(--accent)}
+  #tab-overview .ovc.ovl-act{outline:2px dashed var(--accent);outline-offset:2px}
+  #tab-overview .ovc.ovl-act::after{content:attr(data-ovl-size);position:absolute;right:10px;bottom:10px;z-index:5;padding:2px 8px;border-radius:6px;font:600 12px/1.4 system-ui,sans-serif;background:var(--accent);color:#fff}
+  .ovl-drag,.ovl-drag *{user-select:none!important}
+}
+#ovl-card .ovl-opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+#ovl-card .ovl-opt{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--inner);cursor:pointer;margin:0;font-weight:500}
+#ovl-card .ovl-opt input{width:18px;height:18px;margin:0;accent-color:var(--accent)}

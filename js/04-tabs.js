@@ -1504,7 +1504,7 @@
 
     /* lead time */
     const ID=document.documentElement.lang==="id";
-    const ldn=byKind("sub").filter(x=>x.mode!=="up"&&x.end).sort((a,b)=>a.end.localeCompare(b.end));
+    const ldn=byKind("sub").filter(x=>x.mode!=="up"&&x.end).concat(byKind("sub").filter(x=>x.mode==="up"&&x.tgt&&!x.close).map(x=>Object.assign({},x,{end:x.tgt}))).sort((a,b)=>a.end.localeCompare(b.end));
     const lup=byKind("sub").filter(x=>x.mode==="up"&&x.start).sort((a,b)=>a.start.localeCompare(b.start));
     let rb="";
     if(ldn.length||lup.length){
@@ -1874,7 +1874,7 @@
   const ltCur=()=>(document.querySelector('input[name="lt-mode"]:checked')||{}).value||"down";
   function ltForm(){
     const up=ltCur()==="up";
-    $("lt-end-l").hidden=up;$("lt-cyc-l").hidden=up;$("lt-close-l").hidden=!up;
+    $("lt-end-l").hidden=up;$("lt-cyc-l").hidden=up;$("lt-close-l").hidden=!up;$("lt-tgt-l").hidden=!up;$("lt-tgt-t").textContent=LTL("Target / end-of-life date (optional) · shows in Days left","Tanggal target / batas pakai (opsional) · otomatis masuk Hari lagi");
     $("lt-close-t").textContent=LTL("Closing date (broken / finished, optional)","Tanggal closing (rusak / selesai, opsional)");
     $("lt-start-t").textContent=up?LTL("Since date","Sejak tanggal"):LTL("Bought / start date (optional)","Tanggal beli / mulai (opsional)");
     $("sub-start").required=up;$("sub-end").required=!up;
@@ -1905,7 +1905,8 @@
     if(!name||(mode==="up"&&!start)||(mode==="down"&&!end))return;
     if(mode==="down"&&start&&start>end){$("sub-end").setCustomValidity(LTL("Due date must be on or after the start date","Due date harus sama atau setelah tanggal mulai"));$("sub-end").reportValidity();setTimeout(()=>$("sub-end").setCustomValidity(""),2500);return}
     const c=parseAmt($("sub-cost").value);
-    const ok=await save("sub",editing.sub,{mode,grp:$("sub-grp").value.trim(),name,start,end,cycle:mode==="up"?"once":$("sub-cycle").value,cost:isNaN(c)?0:c,note:$("sub-note").value.trim(),close});
+    const tgt=mode==="up"?$("sub-tgt").value:"";if(tgt&&start&&tgt<start){$("sub-tgt").setCustomValidity(LTL("Target must be on or after the start date","Target harus sama atau setelah tanggal mulai"));$("sub-tgt").reportValidity();setTimeout(()=>$("sub-tgt").setCustomValidity(""),2500);return}
+    const ok=await save("sub",editing.sub,{tgt,mode,grp:$("sub-grp").value.trim(),name,start,end,cycle:mode==="up"?"once":$("sub-cycle").value,cost:isNaN(c)?0:c,note:$("sub-note").value.trim(),close});
     if(ok){ltReset();setEditing("sub",null,SL)}
   });
   $("sub-cancel").onclick=()=>{ltReset();setEditing("sub",null,SL)};
@@ -1922,7 +1923,7 @@
     const b=e.target.closest("button[data-edit]");if(!b)return;
     const s=items.find(i=>i.id===b.dataset.edit);if(!s)return;
     const rm=document.querySelector('input[name="lt-mode"][value="'+ltMode(s)+'"]');if(rm)rm.checked=true;ltForm();
-    $("sub-name").value=s.name||"";$("sub-grp").value=s.grp||"";$("sub-start").value=s.start||"";$("sub-end").value=s.end||"";$("sub-end").dataset.auto="";$("sub-cycle").value=s.cycle||"once";$("sub-cost").value=fmtIn(s.cost);$("sub-note").value=s.note||"";$("sub-close").value=s.close||"";
+    $("sub-name").value=s.name||"";$("sub-grp").value=s.grp||"";$("sub-start").value=s.start||"";$("sub-end").value=s.end||"";$("sub-end").dataset.auto="";$("sub-cycle").value=s.cycle||"once";$("sub-cost").value=fmtIn(s.cost);$("sub-note").value=s.note||"";$("sub-close").value=s.close||"";$("sub-tgt").value=s.tgt||"";
     setEditing("sub",s.id,SL);$("sub-name").focus();
   });
   let ltRolling=false;const ltOpen={},ltExp=new Set();
@@ -1938,7 +1939,8 @@
     /* repeating countdowns roll forward automatically once their due date has passed */
     if(!ltRolling&&ready){const roll=all.filter(s=>ltMode(s)==="down"&&s.end&&s.cycle&&s.cycle!=="once"&&daysLeft(s.end)<0);
       if(roll.length){ltRolling=true;Promise.all(roll.map(s=>{let st=s.start||"",en=s.end;while(daysLeft(en)<0){st=en;en=addCycle(en,s.cycle)}return patch(s.id,{start:st,end:en})})).finally(()=>{ltRolling=false})}}
-    const dn=all.filter(s=>ltMode(s)==="down"&&s.end).sort((a,b)=>a.end.localeCompare(b.end));
+    /* Hari berjalan yang punya tanggal target ikut dihitung mundur di Hari lagi (selama belum closing) */
+    const dn=all.filter(s=>ltMode(s)==="down"&&s.end).concat(all.filter(s=>ltMode(s)==="up"&&s.tgt&&!s.close).map(s=>Object.assign({},s,{end:s.tgt,_tgt:1}))).sort((a,b)=>a.end.localeCompare(b.end));
     /* yang sudah closing ditaruh di bawah, terbaru di atas */
     const up=all.filter(s=>ltMode(s)==="up"&&s.start).sort((a,b)=>(!!a.close-!!b.close)||(a.close&&b.close?b.close.localeCompare(a.close):a.start.localeCompare(b.start)));
     const soon=dn.filter(s=>daysLeft(s.end)<=7).length;
@@ -1960,7 +1962,7 @@
       const pct=tot?Math.min(100,Math.round(run/tot*100)):(d<=0?100:0);
       const cls=d<0?"t-crit":d<=3?"t-crit":d<=7?"t-warn":"t-ok";
       const lab=d<0?LTL("days overdue","hari terlambat"):d===0?LTL("ends today","habis hari ini"):LTL("days left","hari lagi");
-      const meta=[st?'<span class="mono">'+LTL("Start ","Mulai ")+esc(fmtDate(st))+'</span>':'','<span class="mono">'+LTL("Ends ","Habis ")+esc(fmtDate(s.end))+'</span>',CYCL[s.cycle]?'<span>🔁 '+CYCL[s.cycle]+'</span>':'',s.note?'<span>'+esc(s.note)+'</span>':''];
+      const meta=[s._tgt?'<span class="pill p-acc">📅 '+LTL("Target of a running item","Target dari Hari berjalan")+'</span>':'',st?'<span class="mono">'+LTL("Start ","Mulai ")+esc(fmtDate(st))+'</span>':'','<span class="mono">'+(s._tgt?LTL("Target ","Target "):LTL("Ends ","Habis "))+esc(fmtDate(s.end))+'</span>',CYCL[s.cycle]?'<span>🔁 '+CYCL[s.cycle]+'</span>':'',s.note?'<span>'+esc(s.note)+'</span>':''];
       const op=ltExp.has(s.id);
       return '<li class="mid lt-row lt-dn'+(op?' open':'')+'" data-ltx="'+esc(s.id)+'" tabindex="0" aria-expanded="'+op+'"><div class="lt-main"><div class="ttl">'+esc(s.name)+'</div><div class="lt-val '+cls+'"><b>'+Math.abs(d)+'</b> '+lab+'</div><span class="lt-chev" aria-hidden="true">›</span></div>'
         +'<div class="lt-det">'+(st?'<div class="lt-run"><span><b class="mono">'+run+'</b> '+LTL("of ","dari ")+tot+LTL(" days used"," hari terpakai")+'</span><span class="mono">'+pct+'%</span></div><div class="lt-bar '+cls+'"><i style="width:'+pct+'%"></i></div>':'')
@@ -1970,7 +1972,7 @@
     if(dn.length)h+=sec("⏳",LTL("Days left","Hari lagi"),dn,rowDn);
     const rowUp=s=>{
       const t=today(),cl=s.close||"",n=-daysLeft(s.start),fut=!cl&&n<0;
-      const meta=['<span class="mono">'+LTL("Since ","Sejak ")+esc(fmtDate(s.start))+'</span>',cl?'<span class="mono">'+LTL("Closed ","Closing ")+esc(fmtDate(cl))+'</span>':'',s.note?'<span>'+esc(s.note)+'</span>':''];
+      const meta=['<span class="mono">'+LTL("Since ","Sejak ")+esc(fmtDate(s.start))+'</span>',s.tgt?'<span class="mono">🎯 '+LTL("Target ","Target ")+esc(fmtDate(s.tgt))+(cl?'':' · '+(daysLeft(s.tgt)>=0?daysLeft(s.tgt)+LTL(" days left"," hari lagi"):Math.abs(daysLeft(s.tgt))+LTL(" days overdue"," hari terlambat")))+'</span>':'',cl?'<span class="mono">'+LTL("Closed ","Closing ")+esc(fmtDate(cl))+'</span>':'',s.note?'<span>'+esc(s.note)+'</span>':''];
       const span=cl?ltParts(s.start,cl).map(p=>p[0]+' '+p[1]).join(" "):ltParts(fut?t:s.start,fut?s.start:t).map(p=>p[0]+' '+p[1]).join(" ");
       const days=cl?Math.round(dayNum(cl)-dayNum(s.start)):0;
       const op=ltExp.has(s.id);
@@ -3027,6 +3029,7 @@
       if(window.IMP_TBL_SYNC)window.IMP_TBL_SYNC(items.filter(i=>i.kind==="tabel"));
       if(window.IMP_ML_SYNC)window.IMP_ML_SYNC(items.find(i=>i.id==="menulabels")||null);
       if(window.IMP_PET_SYNC)window.IMP_PET_SYNC(items.find(i=>i.id==="pet")||null);
+      if(window.IMP_OVL_SYNC)window.IMP_OVL_SYNC(items.find(i=>i.id==="ovlayout")||null);
       if(window.IMP_MLOCK_SYNC)window.IMP_MLOCK_SYNC(items.find(i=>i.id==="menulock"));
       ready=true;
       syncPrefsFromStore();

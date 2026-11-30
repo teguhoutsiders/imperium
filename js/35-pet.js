@@ -12,29 +12,48 @@
       +'<g class="pe-shut"><path d="M'+(x1-r)+' '+y+'q'+r+' '+(r*.9)+' '+(2*r)+' 0M'+(x2-r)+' '+y+'q'+r+' '+(r*.9)+' '+(2*r)+' 0" stroke="'+col+'" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>'}
   function mouth(x,y,col){return '<path class="pe-mouth" d="M'+(x-4)+' '+y+'q4 4 8 0" stroke="'+(col||"#1b1b2a")+'" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse class="pe-mo" cx="'+x+'" cy="'+(y+1.5)+'" rx="3.4" ry="3" fill="'+(col||"#1b1b2a")+'"/>'}
   function blush(x1,x2,y){return '<ellipse class="pe-bl" cx="'+x1+'" cy="'+y+'" rx="4.5" ry="2.6" fill="#ff7a9a" opacity=".55"/><ellipse class="pe-bl" cx="'+x2+'" cy="'+y+'" rx="4.5" ry="2.6" fill="#ff7a9a" opacity=".55"/>'}
+  /* ---------- 10 karakter bergaya mainan vinyl 3D (Teguh 2026-12-01) ----------
+     Semua dibuat dari satu "badan" chibi: kepala besar bertudung, badan bulat, tangan & kaki pendek.
+     Kesan 3D dari gradien radial (cahaya dari kiri atas), kilau lembut, bayangan bawah, pipi merona, mata manik hitam mengilap. */
+  function sh(hex,k){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=function(v){return Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))))};return "#"+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1)}
+  function grad(id,c){return '<radialGradient id="'+id+'" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="'+sh(c,.38)+'"/><stop offset=".55" stop-color="'+c+'"/><stop offset="1" stop-color="'+sh(c,-.28)+'"/></radialGradient>'}
+  function bead(x,y){return '<g class="pe-eye" style="transform-origin:'+x+'px '+y+'px"><ellipse cx="'+x+'" cy="'+y+'" rx="3.5" ry="4.1" fill="#16141c"/><ellipse cx="'+(x-1.2)+'" cy="'+(y-1.6)+'" rx="1.2" ry="1.4" fill="#fff" opacity=".9"/></g>'}
+  function face(o){var y=o.ey||45,c=o.ink||"#16141c";
+    return '<g class="pe-eyes">'+bead(41,y)+bead(59,y)+'</g><g class="pe-shut"><path d="M37.5 '+y+'q3.5 3 7 0M55.5 '+y+'q3.5 3 7 0" stroke="'+c+'" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>'
+      +'<ellipse class="pe-bl" cx="34" cy="'+(y+6)+'" rx="5.2" ry="3.4" fill="#ff8a8a" opacity=".55"/><ellipse class="pe-bl" cx="66" cy="'+(y+6)+'" rx="5.2" ry="3.4" fill="#ff8a8a" opacity=".55"/>'
+      +(o.beak?'<path d="M46.5 '+(y+3)+'l3.5 3.2 3.5-3.2z" fill="#ffa23a"/>':'<ellipse cx="50" cy="'+(y+2.6)+'" rx="2.3" ry="1.6" fill="'+c+'"/>')
+      +'<path class="pe-mouth" d="M47.5 '+(y+6)+'q2.5 2.2 5 0" stroke="'+c+'" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse class="pe-mo" cx="50" cy="'+(y+7)+'" rx="2.6" ry="2.3" fill="#7a2e3a"/>'}
+  /* o: skin, hood (warna tudung, null = tanpa tudung), ears (horns|round|bunny|cat|frog|spikes|antenna|curl|none), body (warna badan), belly, extra */
+  function chibi(k,o){var S="pg-"+k,skin=o.skin||"#f3d3a6",hood=o.hood,body=o.body||skin,gS=S+"s",gH=S+"h",gB=S+"b";
+    var d='<defs>'+grad(gS,skin)+(hood?grad(gH,hood):'')+grad(gB,body)+'</defs>';
+    var ears="",hc="url(#"+gH+")";
+    if(o.ears==="horns")ears='<g class="pe-ear"><path d="M24 22c-4-9 0-16 4-18 1 6 4 11 9 14z" fill="'+hc+'"/><path d="M76 22c4-9 0-16-4-18-1 6-4 11-9 14z" fill="'+hc+'"/></g>';
+    if(o.ears==="round")ears='<g class="pe-ear"><circle cx="24" cy="18" r="9" fill="'+hc+'"/><circle cx="76" cy="18" r="9" fill="'+hc+'"/><circle cx="24" cy="18" r="4.5" fill="'+(o.earIn||sh(hood,.25))+'"/><circle cx="76" cy="18" r="4.5" fill="'+(o.earIn||sh(hood,.25))+'"/></g>';
+    if(o.ears==="bunny")ears='<g class="pe-ear"><ellipse cx="36" cy="6" rx="6.5" ry="16" fill="'+hc+'" transform="rotate(-12 36 6)"/><ellipse cx="64" cy="6" rx="6.5" ry="16" fill="'+hc+'" transform="rotate(12 64 6)"/><ellipse cx="36" cy="7" rx="3" ry="11" fill="#ffd0dc" transform="rotate(-12 36 7)"/><ellipse cx="64" cy="7" rx="3" ry="11" fill="#ffd0dc" transform="rotate(12 64 7)"/></g>';
+    if(o.ears==="cat")ears='<g class="pe-ear"><path d="M20 26 24 6l15 11z" fill="'+hc+'"/><path d="M80 26 76 6 61 17z" fill="'+hc+'"/><path d="M24 20l2-8 6 5z" fill="#ffc2cf"/><path d="M76 20l-2-8-6 5z" fill="#ffc2cf"/></g>';
+    if(o.ears==="frog")ears='<g class="pe-ear"><circle cx="34" cy="14" r="9" fill="'+hc+'"/><circle cx="66" cy="14" r="9" fill="'+hc+'"/><circle cx="34" cy="13" r="5.5" fill="#fff"/><circle cx="66" cy="13" r="5.5" fill="#fff"/><circle cx="35" cy="14" r="2.8" fill="#16141c"/><circle cx="67" cy="14" r="2.8" fill="#16141c"/></g>';
+    if(o.ears==="spikes")ears='<g class="pe-ear"><path d="M36 12l5-11 5 10zM46 8l5-11 5 11zM56 11l5-10 4 11z" fill="'+(o.spike||sh(hood,-.15))+'"/></g>';
+    if(o.ears==="antenna")ears='<g class="pe-ear"><path d="M40 14Q34 2 28 2M60 14Q66 2 72 2" stroke="#2a2430" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="28" cy="2.5" r="3.6" fill="#2a2430"/><circle cx="72" cy="2.5" r="3.6" fill="#2a2430"/></g>';
+    if(o.ears==="curl")ears='<g class="pe-ear"><path d="M22 30c-8-2-10-12-3-15 6-2 9 4 5 7" stroke="#9a6a3e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M78 30c8-2 10-12 3-15-6-2-9 4-5 7" stroke="#9a6a3e" stroke-width="5" fill="none" stroke-linecap="round"/></g>';
+    var back=o.wings?'<g class="pe-wing-l"><ellipse cx="22" cy="62" rx="10" ry="7" fill="#e8f4ff" opacity=".85" transform="rotate(-30 22 62)"/></g><g class="pe-wing-r"><ellipse cx="78" cy="62" rx="10" ry="7" fill="#e8f4ff" opacity=".85" transform="rotate(30 78 62)"/></g>':'';
+    var legs='<rect x="38" y="84" width="10" height="12" rx="5" fill="url(#'+gB+')"/><rect x="52" y="84" width="10" height="12" rx="5" fill="url(#'+gB+')"/>';
+    var bodyS='<ellipse cx="50" cy="74" rx="20" ry="17" fill="url(#'+gB+')"/>'+(o.belly?'<ellipse cx="50" cy="77" rx="12" ry="11" fill="'+o.belly+'"/>':'')+(o.stripes?'<path d="M32 68h7M31 75h7M61 68h7M62 75h7" stroke="'+o.stripes+'" stroke-width="2.6" stroke-linecap="round"/>':'');
+    var arms='<g class="pe-arm-l"><ellipse cx="29" cy="72" rx="6.5" ry="10" fill="url(#'+gB+')" transform="rotate(28 29 72)"/></g><g class="pe-arm-r"><ellipse cx="71" cy="72" rx="6.5" ry="10" fill="url(#'+gB+')" transform="rotate(-28 71 72)"/></g>';
+    var head=hood?'<ellipse cx="50" cy="37" rx="34" ry="30" fill="'+hc+'"/>'+(o.hoodStripes?'<path d="M30 14q4 6 2 12M70 14q-4 6-2 12M50 7v9" stroke="'+o.hoodStripes+'" stroke-width="3" fill="none" stroke-linecap="round"/>':'')+(o.fluff?'<g fill="url(#'+gH+')"><circle cx="20" cy="30" r="9"/><circle cx="80" cy="30" r="9"/><circle cx="30" cy="12" r="9"/><circle cx="70" cy="12" r="9"/><circle cx="50" cy="7" r="10"/><circle cx="17" cy="45" r="8"/><circle cx="83" cy="45" r="8"/></g>':'')+'<ellipse cx="50" cy="43" rx="25" ry="21" fill="url(#'+gS+')"/>'
+      :'<ellipse cx="50" cy="40" rx="29" ry="26" fill="url(#'+gS+')"/>';
+    var hl='<ellipse cx="34" cy="22" rx="9" ry="5" fill="#fff" opacity=".28" transform="rotate(-25 34 22)"/>';
+    return d+back+legs+arms+bodyS+ears+head+hl+face(o)+(o.extra||"")}
   var PETS={
-    ember:{n:"Ember",d:["Little flame spirit","Roh api kecil"],svg:'<defs><linearGradient id="peg-em" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs>'
-      +'<g class="pe-flick"><path d="M50 8c6 14 22 20 24 40 3 22-10 40-24 40S23 70 26 48c1-10 7-14 9-24 4 6 6 10 7 14 2-12 4-20 8-30z" fill="url(#peg-em)"/><path d="M50 40c4 8 12 12 12 24 0 10-6 16-12 16s-12-6-12-16c0-8 6-10 8-18 1 4 2 6 4 8 0-6-1-10 0-14z" fill="#fff3b0" opacity=".85"/></g>'
-      +eyes(41,59,60,4.2)+blush(35,65,68)+mouth(50,70)},
-    bolt:{n:"Bolt",d:["Friendly little robot","Robot kecil ramah"],svg:'<g class="pe-ant"><line x1="50" y1="22" x2="50" y2="10" stroke="#8aa0b8" stroke-width="3" stroke-linecap="round"/><circle class="pe-bulb" cx="50" cy="8" r="5" fill="#5ef2d6"/></g>'
-      +'<rect x="22" y="22" width="56" height="46" rx="14" fill="#c9d6e3"/><rect x="28" y="30" width="44" height="30" rx="9" fill="#1d2b3a"/>'
-      +'<g class="pe-arm-l"><rect x="12" y="70" width="12" height="7" rx="3.5" fill="#9fb2c6"/></g><g class="pe-arm-r"><rect x="76" y="70" width="12" height="7" rx="3.5" fill="#9fb2c6"/></g>'
-      +'<rect x="30" y="66" width="40" height="24" rx="10" fill="#aebfd1"/><circle cx="50" cy="78" r="4" fill="#5ef2d6" class="pe-bulb"/>'
-      +eyes(41,59,44,4.2,"#5ef2d6")+'<path class="pe-mouth" d="M45 52h10" stroke="#5ef2d6" stroke-width="2.2" stroke-linecap="round"/><ellipse class="pe-mo" cx="50" cy="53" rx="3.4" ry="2.6" fill="#5ef2d6"/>'},
-    mochi:{n:"Mochi",d:["Soft round cat","Kucing bulat empuk"],svg:'<g class="pe-tail"><path d="M76 74c12-2 16-12 12-22" stroke="#f4e6d4" stroke-width="7" fill="none" stroke-linecap="round"/></g>'
-      +'<path d="M22 40 26 16l16 14M78 40 74 16 58 30" fill="#f4e6d4"/><path d="M27 34 29 22l8 8M73 34 71 22l-8 8" fill="#ffb3c4"/>'
-      +'<ellipse cx="50" cy="60" rx="32" ry="28" fill="#f4e6d4"/><ellipse cx="50" cy="72" rx="16" ry="10" fill="#fff7ec"/>'
-      +'<path d="M18 60h10M18 66l10-2M82 60H72M82 66l-10-2" stroke="#b9a48c" stroke-width="1.4" stroke-linecap="round"/>'
-      +eyes(39,61,56,4)+blush(32,68,64)+'<path d="M48 62h4l-2 2z" fill="#ff8aa3"/>'+mouth(50,66)},
-    pip:{n:"Pip",d:["Cheerful baby chick","Anak ayam ceria"],svg:'<path d="M47 27c-3-8 1-13 7-11-4 3-3 7-1 11" fill="#ffc21a"/>'
-      +'<g class="pe-wing-l"><ellipse cx="22" cy="60" rx="9" ry="14" fill="#ffc21a"/></g><g class="pe-wing-r"><ellipse cx="78" cy="60" rx="9" ry="14" fill="#ffc21a"/></g>'
-      +'<ellipse cx="50" cy="56" rx="30" ry="32" fill="#ffd93d"/><ellipse cx="50" cy="66" rx="16" ry="14" fill="#ffe98a"/>'
-      +'<path d="M40 88v6M60 88v6M36 94h8M56 94h8" stroke="#ff8f1f" stroke-width="3" stroke-linecap="round"/>'
-      +eyes(41,59,48,4)+blush(34,66,58)+'<path class="pe-beak" d="M44 56l6-4 6 4-6 5z" fill="#ff8f1f"/>'},
-    lumi:{n:"Lumi",d:["Shy little ghost","Hantu kecil pemalu"],svg:'<path d="M20 52c0-22 13-38 30-38s30 16 30 38v32c-5 0-5 6-10 6s-5-6-10-6-5 6-10 6-5-6-10-6-5 6-10 6-5-6-10-6z" fill="#eef3ff"/>'
-      +'<path d="M24 52c0-18 11-32 26-34" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>'
-      +'<g class="pe-arm-l"><path d="M20 58c-6 2-9 6-8 10 4 0 7-3 9-6" fill="#eef3ff"/></g><g class="pe-arm-r"><path d="M80 58c6 2 9 6 8 10-4 0-7-3-9-6" fill="#eef3ff"/></g>'
-      +eyes(41,59,48,4.4,"#2b2f4a")+blush(34,66,58)+mouth(50,60,"#2b2f4a")}
+    moko:{n:"Moko",d:["Little horned monster","Monster kecil bertanduk"],svg:chibi("moko",{hood:"#9dbf9b",ears:"horns"})},
+    lumi:{n:"Lumi",d:["Shy little ghost","Hantu kecil pemalu"],svg:'<defs>'+grad("pg-lumi","#f1f4ff")+'</defs><g class="pe-arm-l"><ellipse cx="22" cy="60" rx="7" ry="10" fill="url(#pg-lumi)" transform="rotate(40 22 60)"/></g><g class="pe-arm-r"><ellipse cx="78" cy="60" rx="7" ry="10" fill="url(#pg-lumi)" transform="rotate(-40 78 60)"/></g><path d="M20 50c0-22 13-38 30-38s30 16 30 38v34c-5 0-5 6-10 6s-5-6-10-6-5 6-10 6-5-6-10-6-5 6-10 6-5-6-10-6z" fill="url(#pg-lumi)"/><ellipse cx="36" cy="26" rx="9" ry="5" fill="#fff" opacity=".7" transform="rotate(-25 36 26)"/>'+face({ey:46,ink:"#2b2f4a"})},
+    kuma:{n:"Kuma",d:["Cuddly brown bear","Beruang cokelat empuk"],svg:chibi("kuma",{hood:"#b07a4f",ears:"round",earIn:"#e6b98f"})},
+    usa:{n:"Usa",d:["Pink bunny in a hoodie","Kelinci bertudung pink"],svg:chibi("usa",{hood:"#f2a9c0",ears:"bunny"})},
+    kero:{n:"Kero",d:["Cheerful little frog","Katak kecil ceria"],svg:chibi("kero",{hood:"#7fc96b",ears:"frog",skin:"#f6dcb4"})},
+    tora:{n:"Tora",d:["Brave tiny tiger","Harimau kecil pemberani"],svg:chibi("tora",{hood:"#f39a3d",ears:"round",earIn:"#fff1df",hoodStripes:"#4a2a1a",stripes:"#c8762a",body:"#f7c08a"})},
+    nori:{n:"Nori",d:["Chubby penguin","Penguin gembul"],svg:chibi("nori",{hood:"#2f3e5c",ears:"none",skin:"#ffffff",body:"#2f3e5c",belly:"#f4f6fb",beak:true})},
+    bibi:{n:"Bibi",d:["Busy honey bee","Lebah madu rajin"],svg:chibi("bibi",{hood:"#ffd23f",ears:"antenna",hoodStripes:"#2a2430",wings:true,body:"#ffd23f",stripes:"#2a2430"})},
+    gogo:{n:"Gogo",d:["Little dino friend","Dino kecil sahabat"],svg:chibi("gogo",{hood:"#59b9a5",ears:"spikes",spike:"#f6b26b"})},
+    kumo:{n:"Kumo",d:["Fluffy cloud sheep","Domba awan berbulu"],svg:chibi("kumo",{hood:"#f6f3ee",ears:"curl",fluff:true,skin:"#e9c9a8"})}
   };
   var KEYS=Object.keys(PETS);
   var SAY={hi:[["Hi boss!","Halo bos!"],["Let's go!","Ayo semangat!"],["Ready!","Siap kerja!"]],type:[["Typing fast!","Ngetiknya cepat!"],["Keep going!","Lanjutkan!"],["Nice work!","Mantap bos!"]],
@@ -45,7 +64,7 @@
   function pick(a){var x=a[Math.floor(Math.random()*a.length)];return T(x[0],x[1])}
   /* ---------- pilihan ---------- */
   function get(){var a=null,b=null;try{a=JSON.parse(localStorage.getItem(LS)||"null")}catch(_){}try{var c=JSON.parse(localStorage.getItem("imp-cache-v1")||"null");b=c&&c.pet}catch(_){}
-    var w=(a&&b)?((+b.t||0)>(+a.t||0)?b:a):(a||b);return Object.assign({p:"pip",z:"m",m:"diam",x:null,y:null},w||{})}
+    var w=(a&&b)?((+b.t||0)>(+a.t||0)?b:a):(a||b);var o=Object.assign({p:"moko",z:"m",m:"diam",x:null,y:null},w||{});if(o.p!=="off"&&!PETS[o.p])o.p="moko";return o}
   var cfg=get();
   function setCfg(o,sync){cfg=Object.assign({},cfg,o,{kind:"pet",t:Date.now()});try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}if(sync!==false&&window.IMP_DOC_SAVE)window.IMP_DOC_SAVE("pet",cfg)}
   /* ---------- tubuh ---------- */
@@ -153,10 +172,10 @@
   addEventListener("resize",function(){if(cfg.m==="hidup")clampBox();else place()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)wake(true)});
   /* sinkron dari perangkat lain */
-  window.IMP_PET_SYNC=function(doc){if(!doc||(+doc.t||0)<=(+cfg.t||0))return;cfg=Object.assign({p:"pip",z:"m",m:"diam",x:null,y:null},doc);try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}build();renderCard()};
+  window.IMP_PET_SYNC=function(doc){if(!doc||(+doc.t||0)<=(+cfg.t||0))return;cfg=Object.assign({p:"moko",z:"m",m:"diam",x:null,y:null},doc);if(cfg.p!=="off"&&!PETS[cfg.p])cfg.p="moko";try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}build();renderCard()};
   /* ---------- Pengaturan › Teman layar ---------- */
   function renderCard(){var g=document.getElementById("pe-grid");if(!g)return;
-    g.innerHTML=KEYS.map(function(k){var on=cfg.p===k;return '<button type="button" class="pe-tile'+(on?" on":"")+'" data-pet="'+k+'" aria-pressed="'+on+'"><span class="pe-mini pe pe-'+k+'"><span class="pe-body"><svg viewBox="0 0 100 100">'+PETS[k].svg.replace(/peg-em/g,"peg-em-m")+'</svg></span></span><b>'+PETS[k].n+(on?" ✓":"")+'</b><small>'+T(PETS[k].d[0],PETS[k].d[1])+"</small></button>"}).join("")
+    g.innerHTML=KEYS.map(function(k){var on=cfg.p===k;return '<button type="button" class="pe-tile'+(on?" on":"")+'" data-pet="'+k+'" aria-pressed="'+on+'"><span class="pe-mini pe pe-'+k+'"><span class="pe-body"><svg viewBox="0 0 100 100">'+PETS[k].svg.replace(/pg-/g,"pm-")+'</svg></span></span><b>'+PETS[k].n+(on?" ✓":"")+'</b><small>'+T(PETS[k].d[0],PETS[k].d[1])+"</small></button>"}).join("")
       +'<button type="button" class="pe-tile pe-off'+(cfg.p==="off"?" on":"")+'" data-pet="off"><span class="pe-mini">🚫</span><b>'+T("Off","Mati")+'</b><small>'+T("No pet","Tanpa teman")+"</small></button>";
     var md=document.getElementById("pe-mode");if(md)md.innerHTML=[["diam",T("1 · Stay in corner","1 · Diam di pojok")],["hidup",T("2 · Alive (roams)","2 · Hidup (berkeliaran)")]].map(function(x){return '<button type="button" class="chip" data-pem="'+x[0]+'" aria-pressed="'+(cfg.m===x[0])+'">'+x[1]+"</button>"}).join("");
     var mh=document.getElementById("pe-mode-h");if(mh)mh.textContent=cfg.m==="hidup"?T("Wanders around the window, walks to where you type, cheers when you save something and reacts to your answers while studying.","Berkeliaran di jendela Imperium, mendatangi kotak yang sedang Anda ketik, bersorak saat Anda menyimpan sesuatu, dan bereaksi pada jawaban saat belajar."):T("Stays in its corner (drag to move it) and reacts from there.","Tetap di pojoknya (bisa diseret) dan bereaksi dari situ.");

@@ -11,17 +11,7 @@
 .pe .pe-eye+.pe-eye{animation-delay:.02s}
 .pe .pe-shut,.pe .pe-mo{display:none}
 /* bagian yang bergerak sendiri */
-.pe-ember .pe-flick{transform-origin:50% 90%;animation:peFlick .9s ease-in-out infinite alternate}
-.pe-bolt .pe-bulb{animation:peGlow 1.6s ease-in-out infinite}
-.pe-bolt .pe-ant{transform-origin:50px 22px;animation:peSway 2.6s ease-in-out infinite}
-.pe-mochi .pe-tail{transform-origin:76px 76px;animation:peTail 1.4s ease-in-out infinite alternate}
-.pe-pip .pe-wing-l{transform-origin:28px 52px;animation:peWingL 1.8s ease-in-out infinite}
-.pe-pip .pe-wing-r{transform-origin:72px 52px;animation:peWingR 1.8s ease-in-out infinite}
 .pe-lumi .pe-body{animation:peFloat 3s ease-in-out infinite}
-.pe-lumi .pe-arm-l{transform-origin:20px 58px;animation:peWingL 2.4s ease-in-out infinite}
-.pe-lumi .pe-arm-r{transform-origin:80px 58px;animation:peWingR 2.4s ease-in-out infinite}
-.pe-bolt .pe-arm-l{transform-origin:22px 73px;animation:peWingL 2.2s ease-in-out infinite}
-.pe-bolt .pe-arm-r{transform-origin:78px 73px;animation:peWingR 2.2s ease-in-out infinite}
 /* mengetik: memantul cepat, mulut terbuka */
 #imp-pet.is-type .pe-body{animation:peType .28s ease-in-out infinite}
 #imp-pet.is-type .pe-mouth,#imp-pet.is-hop .pe-mouth,#imp-pet.is-pet .pe-mouth{display:none}
@@ -94,3 +84,18 @@
 @media (max-width:760px){#imp-pet{width:calc(var(--pz,96px) * .62);height:calc(var(--pz,96px) * .62)}}
 #pe-card .pe-mini{width:72px;height:72px}
 @media (max-width:760px){#imp-pet{width:calc(var(--pz,96px) * .46)!important;height:calc(var(--pz,96px) * .46)!important}#imp-pet .pe-bub{font-size:11.5px}}
+
+/* gerak umum semua karakter vinyl: tangan melambai pelan, telinga/tudung bergoyang, sayap mengepak */
+.pe .pe-arm-l{transform-origin:33px 64px;animation:peWingL 2.4s ease-in-out infinite}
+.pe .pe-arm-r{transform-origin:67px 64px;animation:peWingR 2.4s ease-in-out infinite}
+.pe .pe-ear{transform-origin:50px 30px;animation:peEar 3.4s ease-in-out infinite}
+.pe .pe-wing-l{transform-origin:28px 62px;animation:peWingL .5s ease-in-out infinite}
+.pe .pe-wing-r{transform-origin:72px 62px;animation:peWingR .5s ease-in-out infinite}
+.pe-lumi .pe-arm-l{transform-origin:24px 54px}.pe-lumi .pe-arm-r{transform-origin:76px 54px}
+#imp-pet.is-type .pe-arm-l,#imp-pet.is-type .pe-arm-r{animation-duration:.3s}
+#imp-pet.is-pet .pe-ear{animation:peEarHappy .5s ease-in-out 2}
+@keyframes peEar{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes peEarHappy{50%{transform:translateY(-3px) rotate(3deg)}}
+.pe .pe-body svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.28)) drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+#pe-card .pe-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){#pe-card .pe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
