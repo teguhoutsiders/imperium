@@ -65,3 +65,11 @@
   :root[data-ui] .side .nav a[data-tab]>.fx-rip{display:none!important}
   :root[data-ui] .side .nav a[aria-current="page"]{transition:none!important}
 }
+
+/* Hover menu (belum diklik): pratinjau tab yang sama bentuknya, lebih samar, menempel ke tepi kanan */
+@media (min-width:1000px){
+  :root[data-ui] .side .nav a[data-tab]:not([aria-current="page"]):hover{
+    margin-right:calc(-1 * var(--sb-pad));border-radius:var(--sb-r) 0 0 var(--sb-r)!important;
+    background:color-mix(in srgb,var(--bg) 55%,transparent)!important;box-shadow:none!important;transform:none!important}
+  :root[data-ui] .side .ng-btn:hover{background:rgba(255,255,255,.07)!important;box-shadow:none!important;transform:none!important}
+}

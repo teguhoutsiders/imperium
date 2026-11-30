@@ -2624,9 +2624,9 @@
     host.innerHTML='<ol class="mo2" data-mo-list="__top">'+tops.map((c,i)=>{
       const k=topKey(c),grp=c.matches(".ngrp"),g=grp?c.dataset.ng:"",tabs=grp?curOrder(g):[];
       const chips=grp?'<ol class="mo2-sub" data-mo-list="'+g+'">'+tabs.map(t=>{const a=nsubOf(g).querySelector('a[data-tab="'+t+'"] .ni');
-          return '<li class="mo2-chip" data-mo-key="'+t+'"><button type="button" class="mo2-grip" data-mo-grip aria-label="'+TT("Move","Pindahkan")+' '+esc(a?a.textContent:t)+'">'+GRIP+'</button><span>'+esc(a?a.textContent:t)+'</span></li>'}).join("")+'</ol>':'';
-      return '<li class="mo2-it'+(grp?' grp':'')+'" data-mo-key="'+k+'"><div class="mo2-head"><button type="button" class="mo2-grip" data-mo-grip aria-label="'+TT("Move","Pindahkan")+' '+esc(topName(c))+'">'+GRIP+'</button><span class="mo2-no mono">'+(i+1)+'</span><span class="mo2-name">'+esc(topName(c))+'</span>'+(grp?'<span class="mo2-cnt">'+tabs.length+' '+TT("submenus","submenu")+'</span>':'')+'</div>'+chips+'</li>';
-    }).join("")+'</ol><p class="hint mo2-note">'+TT("Drag ⠿ to reorder. Settings and Info always stay at the bottom.","Seret ⠿ untuk mengubah urutan. Pengaturan dan Info selalu di paling bawah.")+'</p>';
+          return '<li class="mo2-chip" data-mo-key="'+t+'"><button type="button" class="mo2-grip" data-mo-grip aria-label="'+TT("Move","Pindahkan")+' '+esc(a?a.textContent:t)+'">'+GRIP+'</button><span>'+esc(a?a.textContent:t)+'</span><button type="button" class="mo2-ed" data-mo-edit="t:'+t+'" title="'+TT("Rename / change icon","Ganti nama / ikon")+'" aria-label="'+TT("Rename / change icon","Ganti nama / ikon")+'">✎</button></li>'}).join("")+'</ol>':'';
+      return '<li class="mo2-it'+(grp?' grp':'')+'" data-mo-key="'+k+'"><div class="mo2-head"><button type="button" class="mo2-grip" data-mo-grip aria-label="'+TT("Move","Pindahkan")+' '+esc(topName(c))+'">'+GRIP+'</button><span class="mo2-no mono">'+(i+1)+'</span><span class="mo2-name">'+esc(topName(c))+'</span>'+(grp?'<span class="mo2-cnt">'+tabs.length+' '+TT("submenus","submenu")+'</span>':'')+'<button type="button" class="mo2-ed" data-mo-edit="'+k+'" title="'+TT("Rename / change icon","Ganti nama / ikon")+'" aria-label="'+TT("Rename / change icon","Ganti nama / ikon")+'">✎</button></div>'+chips+'</li>';
+    }).join("")+'</ol><p class="hint mo2-note">'+TT("Drag ⠿ to reorder, ✎ to rename or change the icon. Settings and Info always stay at the bottom.","Seret ⠿ untuk mengubah urutan, ✎ untuk ganti nama atau ikon. Pengaturan dan Info selalu di paling bawah.")+'</p>';
   }
   function moCommit(list){
     const keys=[...list.children].map(li=>li.dataset.moKey),id=list.dataset.moList;
@@ -2669,6 +2669,7 @@
   $("menu-card").addEventListener("click",e=>{
     if(e.target.closest("#menu-reset")){menuOrder={};applyMenu();renderMenuCard();saveMenu()}
   });
+  window.IMP_MENU_RENDER=()=>{if(!document.getElementById("ml-ed"))renderMenuCard()};
   addEventListener("hashchange",renderMenuCard);addEventListener("imp-lang",renderMenuCard);
   applyMenu();renderMenuCard();
 
@@ -3021,6 +3022,7 @@
       {const ie=items.find(i=>i.id==="ielts");window.IMP_IELTS_LAST=ie||null;if(ie&&window.IMP_IELTS_SYNC)window.IMP_IELTS_SYNC(ie)}
       {const xb=items.find(i=>i.id==="excelbos");if(xb&&window.IMP_XLBOS_SYNC)window.IMP_XLBOS_SYNC(xb)}
       if(window.IMP_TBL_SYNC)window.IMP_TBL_SYNC(items.filter(i=>i.kind==="tabel"));
+      if(window.IMP_ML_SYNC)window.IMP_ML_SYNC(items.find(i=>i.id==="menulabels")||null);
       if(window.IMP_MLOCK_SYNC)window.IMP_MLOCK_SYNC(items.find(i=>i.id==="menulock"));
       ready=true;
       syncPrefsFromStore();
