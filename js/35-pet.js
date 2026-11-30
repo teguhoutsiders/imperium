@@ -177,7 +177,7 @@
   function moveTo(x,y,speed){if(!box||drag)return;var w=box.offsetWidth,h=box.offsetHeight,mob=innerWidth<761;
     x=Math.min(Math.max(6,x),innerWidth-w-6);y=Math.min(Math.max(40,y),innerHeight-h-(mob?96:8));
     var x0=parseFloat(box.style.left)||x,y0=parseFloat(box.style.top)||y,d=Math.hypot(x-x0,y-y0);if(d<4)return;
-    var ms=Math.max(350,d/(speed||140)*1000);box.classList.toggle("pe-flip",x<x0);
+    var ms=Math.max(350,d/(speed||140)*1000);if(!box.classList.contains("pe-custom"))box.classList.toggle("pe-flip",x<x0);
     box.style.setProperty("transition","left "+ms+"ms ease-in-out, top "+ms+"ms ease-in-out","important");box.style.left=x+"px";box.style.top=y+"px";
     cls("is-walk",true);clearTimeout(walkT);walkT=setTimeout(function(){cls("is-walk",false);if(box)box.style.transition=""},ms)}
   /* ---------- jangan menutupi tulisan ----------
@@ -210,8 +210,8 @@
     if(hits(x,y)>1){var c=[];for(var i=0;i<24;i++)c.push({x:x+(Math.random()-.5)*360,y:y+(Math.random()-.5)*300});c.push({x:innerWidth-box.offsetWidth-10,y:innerHeight-box.offsetHeight-12});var sp=freeSpot(c);if(sp)moveTo(sp.x,sp.y,200)}},350)},true);
   /* gerakan iseng tiap beberapa detik: melompat, bergoyang, meregang, berputar, menoleh */
   var idleT=0;function idle(){clearTimeout(idleT);idleT=setTimeout(function(){if(box&&!document.hidden&&!drag&&!box.classList.contains("is-sleep")&&Date.now()-lastKey>2000){
-      var acts=["is-wiggle","is-stretch","hop","is-spin","look"],a=acts[Math.floor(Math.random()*acts.length)];
-      if(a==="hop")hop();else if(a==="look"){box.classList.toggle("pe-flip");setTimeout(function(){box&&box.classList.toggle("pe-flip")},1400)}else cls(a,true,a==="is-spin"?800:1100);
+      var cust=box.classList.contains("pe-custom"),acts=cust?["is-wiggle","is-stretch","hop","is-bob"]:["is-wiggle","is-stretch","hop","is-bob","look"],a=acts[Math.floor(Math.random()*acts.length)];
+      if(a==="hop")hop();else if(a==="look"){box.classList.toggle("pe-flip");setTimeout(function(){box&&box.classList.toggle("pe-flip")},1400)}else cls(a,true,1100);
       if(Math.random()<.15)say(pick(SAY.roam),1500)}idle()},3000+Math.random()*4000)}
   function roamStart(){idle();clearTimeout(roamT);if(cfg.m==="hidup")roamT=setTimeout(roamStep,900)}
   /* bereaksi saat menyimpan / membuat sesuatu */
