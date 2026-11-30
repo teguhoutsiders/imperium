@@ -99,3 +99,8 @@
 .pe .pe-body svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.28)) drop-shadow(0 2px 2px rgba(0,0,0,.18))}
 #pe-card .pe-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:560px){#pe-card .pe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* bayangan: kontak lantai lembut (gradien, bukan blok), cahaya ruang tipis */
+.pe .pe-shadow{left:20%!important;right:20%!important;bottom:-3px!important;height:12px!important;filter:none!important;background:radial-gradient(ellipse at center,rgba(0,0,0,.45) 0,rgba(0,0,0,.22) 45%,rgba(0,0,0,0) 72%)!important}
+.pe .pe-body svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.22)) drop-shadow(0 10px 14px rgba(0,0,0,.14))!important}
+.pe .pe-tail{transform-origin:64px 78px;animation:peTail 1.4s ease-in-out infinite alternate}
+#pe-card .pe-mini .pe-shadow{display:none}
