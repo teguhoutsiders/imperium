@@ -57,3 +57,11 @@
   :root[data-ui] .main>.topbar{border-top-left-radius:30px}
   :root[data-ui] .main.hdr-stuck>.topbar{box-shadow:0 1px 0 var(--line),0 12px 22px -18px rgba(0,0,0,.65)!important}
 }
+
+/* Sudut lembut tab aktif langsung tampil: efek riak tombol (js/13) sempat memberi
+   overflow:hidden ±0,6 detik sehingga dua sudut cekung terpotong dan tab terlihat lancip */
+@media (min-width:1000px){
+  :root[data-ui] .side .nav a[data-tab]{overflow:visible!important}
+  :root[data-ui] .side .nav a[data-tab]>.fx-rip{display:none!important}
+  :root[data-ui] .side .nav a[aria-current="page"]{transition:none!important}
+}
