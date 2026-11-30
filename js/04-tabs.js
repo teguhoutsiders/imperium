@@ -2677,7 +2677,7 @@
   /* ---------- TEMA ---------- */
   const MODES=[["system","Match device"],["light","Light"],["dark","Dark"],["krem","Cream"],["sagemist","Sage mist"],["dusk","Dusk"],["hutan","Forest night"],["senja","Warm dusk"]];
   const BASE={light:"light",dark:"dark",krem:"light",sagemist:"light",dusk:"dark",hutan:"dark",senja:"dark"};
-  const ACCENTS=[["anggur","Wine","#7A1F3D"],["biru","Navy","#1F4E8C"],["hijau","Forest","#2E6B47"],["tembaga","Copper","#9A4A1C"],["ungu","Purple","#5B3A9C"],["sage","Sage","#557564"],["laut","Ocean","#2F6F73"],["mawar","Dusty rose","#A15C6B"],["slate","Slate","#4F6478"],["pasir","Sand","#86693A"],["lavender","Lavender","#6E6A9E"]];
+  const ACCENTS=[["anggur","Wine","#7A1F3D"],["biru","Navy","#1F4E8C"],["hijau","Forest","#2E6B47"],["tembaga","Copper","#9A4A1C"],["ungu","Purple","#5B3A9C"],["sage","Sage","#557564"],["laut","Ocean","#2F6F73"],["mawar","Dusty rose","#A15C6B"],["slate","Slate","#4F6478"],["pasir","Sand","#86693A"],["lavender","Lavender","#6E6A9E"],["uang","Money green","#2FBF71"]];
   const BGCS=[["","Theme default"],["#FFFFFF","White"],["#F3EEE4","Cream"],["#E4F1E8","Mint"],["#E3EEF9","Sky"],["#F8E8EC","Blush"],["#EDE7F8","Lilac"],["#FFF4D0","Butter"],["#2B2F38","Charcoal"],["#0F1730","Midnight"],["#12201C","Pine"],["#241A14","Cocoa"],["#231638","Plum"],["#3B0D14","Dark red"],["#0D2A2C","Deep teal"],["#0F2416","Dark green"],["#0E1A33","Navy night"],["#1C1838","Indigo night"],["#2B1F0C","Bronze"],["#000000","Black"]];
   const pl=(c,o,d,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity="'+o+'" stroke-width="'+(w||1)+'"/>';
   const PATS=[
@@ -2690,6 +2690,7 @@
     {id:"zigzag",n:"Zigzag",w:24,h:12,s:(c,o)=>pl(c,o,"M0 9L6 3L12 9L18 3L24 9",1.2)},
     {id:"diamonds",n:"Diamonds",w:24,h:24,s:(c,o)=>pl(c,o,"M12 3L21 12L12 21L3 12Z")},
     {id:"rings",n:"Rings",w:24,h:24,s:(c,o)=>'<circle cx="12" cy="12" r="6.5" fill="none" stroke="'+c+'" stroke-opacity="'+o+'" stroke-width="1.2"/>'},
+    {id:"palms",n:"Palms",w:64,h:64,s:(c,o)=>'<g fill="'+c+'" fill-opacity="'+o+'"><path d="M30 62c1-10 2-20 1-30h2c1 10 0 20-1 30z"/><path d="M32 30c-6-6-14-6-20-2 6-1 12 0 17 4zM32 30c6-6 14-6 20-2-6-1-12 0-17 4zM32 30c-3-7-9-11-16-11 5 2 10 6 13 12zM32 30c3-7 9-11 16-11-5 2-10 6-13 12zM32 30c-1-6 0-11 3-14-1 4-1 9-1 14z"/></g>'},
     {id:"bricks",n:"Bricks",w:40,h:20,s:(c,o)=>pl(c,o,"M0 .5H40M0 10.5H40M20.5 .5V10.5M.5 10.5V20")}
   ];
   function patUrl(p,c,o){
@@ -2720,7 +2721,7 @@
 
   let prefs={mode:"system",accent:"anggur",hidden:[],lang:"en",pat:"none",patStr:2,patCol:"",bgCol:""};
   function cleanPrefs0(p){return {hidden:Array.isArray(p?.hidden)?p.hidden.filter(x=>typeof x==="string").slice(0,20):[],mode:MODES.some(m=>m[0]===p?.mode)?p.mode:"system",accent:ACCENTS.some(a=>a[0]===p?.accent)?p.accent:"anggur",lang:p?.lang==="id"?"id":"en",pat:PATS.some(x=>x.id===p?.pat)?p.pat:"none",patStr:[1,2,3].includes(+p?.patStr)?+p.patStr:2,patCol:p?.patCol==="accent"?"accent":HEX.test(p?.patCol||"")?p.patCol.toLowerCase():"",bgCol:HEX.test(p?.bgCol||"")?p.bgCol.toLowerCase():""}}
-  const UIS=[["flat","Klasik (bawaan): datar dan bersih"],["glass","Glassmorphism: kaca buram tembus pandang"],["neu","Neumorphism: timbul lembut menyatu latar"],["skeuo","Skeuomorphism: kulit dan tombol fisik"],["clay","Claymorphism: empuk seperti tanah liat"],["material","Material: kartu melayang ala Android"],["brutal","Neubrutalism: garis hitam tebal"],["neon","Cyberpunk Neon: garis menyala"],["aurora","Aurora: gradasi warna"],["pixel","Retro Pixel: gaya game 8-bit"],["paper","Paper: kertas catatan"],["bento","Bento: kotak-kotak rapi"]];
+  const UIS=[["flat","Klasik (bawaan): datar dan bersih"],["gta","Los Santos (ala GTA V): HUD gelap, tegas, aksen hijau uang"],["glass","Glassmorphism: kaca buram tembus pandang"],["neu","Neumorphism: timbul lembut menyatu latar"],["skeuo","Skeuomorphism: kulit dan tombol fisik"],["clay","Claymorphism: empuk seperti tanah liat"],["material","Material: kartu melayang ala Android"],["brutal","Neubrutalism: garis hitam tebal"],["neon","Cyberpunk Neon: garis menyala"],["aurora","Aurora: gradasi warna"],["pixel","Retro Pixel: gaya game 8-bit"],["paper","Paper: kertas catatan"],["bento","Bento: kotak-kotak rapi"]];
   const TFXS=[["off","Off"],["glow","Glow"],["pop","Pop"],["spark","Sparks"],["confetti","Confetti"],["emoji","Emoji burst"],["wave","Ripple"],["rainbow","Rainbow"],["power","Power mode"],["sound","Typewriter sound"]];
   const ANIMS=[["full","Lively"],["soft","Subtle"],["slide","Slide"],["zoom","Zoom"],["flip","Flip 3D"],["bounce","Bounce"],["blur","Blur focus"],["swing","Swing"],["drop","Drop"],["elastic","Elastic"],["off","Off"]];
   function cleanPrefs(p){const o=cleanPrefs0(p);o.ui=UIS.some(x=>x[0]===p?.ui)?p.ui:"flat";o.tfx=TFXS.some(x=>x[0]===p?.tfx)?p.tfx:"off";o.anim=ANIMS.some(x=>x[0]===p?.anim)?p.anim:"full";o.grad=[1,2,3].includes(+p?.grad)?+p.grad:2;o.vivid="off";return o}
@@ -2794,6 +2795,7 @@
   $("bgc-custom").addEventListener("change",e=>setPrefs({bgCol:e.target.value}));
   $("pcol-custom").addEventListener("input",e=>previewPrefs({patCol:e.target.value}));
   $("pcol-custom").addEventListener("change",e=>setPrefs({patCol:e.target.value}));
+  window.IMP_SET_PREFS=p=>setPrefs(p);
   async function setPrefs(p){
     prefs=cleanPrefs(Object.assign({},prefs,p));
     try{localStorage.setItem("imperium-prefs",JSON.stringify(prefs))}catch(_){}

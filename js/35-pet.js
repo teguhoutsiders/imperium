@@ -50,7 +50,7 @@
   function setCfg(o,sync){cfg=Object.assign({},cfg,o,{kind:"pet",t:Date.now()});try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}if(sync!==false&&window.IMP_DOC_SAVE)window.IMP_DOC_SAVE("pet",cfg)}
   /* ---------- tubuh ---------- */
   var box=null,bub=null,sleepT=0,sayT=0,typeN=0,typeT=0,lastKey=0;
-  var SZ={s:72,m:96,l:124};
+  var SZ={s:124,m:160,l:200};
   function build(){
     if(box){box.remove();box=null}
     if(!PETS[cfg.p])return;

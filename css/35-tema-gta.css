@@ -1,0 +1,62 @@
+/* ==== Tema spesial "Los Santos" (ala GTA V) — Teguh 2026-12-01 ====
+   Aktif lewat Pengaturan › Tema spesial (data-ui="gta" + aksen hijau uang + motif pohon palem + latar senja).
+   Gaya: langit senja ungu-jingga, siluet palem & gedung kota, kartu HUD hitam tegas bersudut tajam,
+   judul huruf tebal miring berbayang hitam, angka uang hijau, tab aktif putih seperti menu pause. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&display=swap");
+:root[data-accent="uang"]{--accent:#1F9D5A;--accent-soft:#DDF3E7}
+:root[data-mode="dark"][data-accent="uang"]{--accent:#3DDC84;--accent-soft:#12291D}
+
+:root[data-ui="gta"]{--gta-sky:linear-gradient(180deg,#120b24 0%,#2a1145 34%,#6a1f55 58%,#c8434a 78%,#f39a3a 100%);
+  --gta-city:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='140' viewBox='0 0 600 140'%3E%3Cpath fill='%230b0712' d='M0 140V96h18V70h14v26h10V58h22v38h8V80h16v16h12V40h6V30h10v10h6v56h10V74h20v22h8V64h14V50h10v14h8v32h12V86h16v10h10V44h24v52h8V78h18v18h10V62h12V40h4v22h10v34h14V82h18v14h8V54h20v42h10V72h14v24h12V36h8V26h8v10h8v60h10V80h16v16h10V66h18v30h12V58h22v38h10V88h20v52z'/%3E%3C/svg%3E");
+  --ds-r-card:6px}
+/* latar: langit senja + siluet kota di bawah + motif palem */
+:root[data-ui="gta"] body{background-color:#160c24!important;background-image:var(--pat-img,none),var(--gta-city),var(--gta-sky)!important;
+  background-repeat:repeat,repeat-x,no-repeat!important;background-position:0 0,left bottom,center!important;background-size:auto,600px 140px,cover!important;background-attachment:fixed!important}
+:root[data-ui="gta"] :is(.main,.topbar,.side .nav a[aria-current="page"]){background-color:transparent!important;background-image:var(--pat-img,none),var(--gta-city),var(--gta-sky)!important;
+  background-repeat:repeat,repeat-x,no-repeat!important;background-position:0 0,left bottom,center!important;background-size:auto,600px 140px,cover!important;background-attachment:fixed!important}
+@media (min-width:1000px){
+  :root[data-ui="gta"]{--sb-col:#07050c}
+  :root[data-ui="gta"] .side .nav a[aria-current="page"]::before{background:radial-gradient(circle at 0 0,transparent calc(var(--sb-r) - .5px),#2a1145 var(--sb-r))!important}
+  :root[data-ui="gta"] .side .nav a[aria-current="page"]::after{background:radial-gradient(circle at 0 100%,transparent calc(var(--sb-r) - .5px),#2a1145 var(--sb-r))!important}
+}
+/* kartu HUD: hitam tembus pandang, sudut tajam, garis tipis, bayangan keras */
+:root[data-ui="gta"] :is(.ovc,.setcard,form.entry,ul.list:not(.ovc ul.list),.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.ndraft,.empty,.fb .kartu){
+  background:rgba(8,6,12,.82)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:6px!important;box-shadow:0 10px 28px rgba(0,0,0,.55)!important;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-ui="gta"] :is(.kpi,.ie-sk,.ie-dc,.app,.ovl-list a,.fb li.fb-i,.fb .stat3>div,.ov-row,.ov-rc-row,.mo2-it,.mo2-chip){background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:4px!important;box-shadow:none!important}
+/* judul: huruf tebal miring, besar, berbayang hitam seperti layar misi */
+:root[data-ui="gta"] :is(.view-title,.ov-h h3,.set-h,.formtitle,.proj h3,.liab .ttl){font-family:"Anton","Bebas Neue",Impact,sans-serif!important;font-weight:400!important;letter-spacing:.03em;text-transform:uppercase;font-style:italic}
+:root[data-ui="gta"] .view-title{font-size:34px!important;color:#fff;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+:root[data-ui="gta"] :is(.ov-h h3,.set-h){font-size:19px!important;color:#fff;text-shadow:2px 2px 0 #000}
+:root[data-ui="gta"] .crumb,:root[data-ui="gta"] .view-sub{text-shadow:1px 1px 0 #000}
+/* angka uang hijau, minus merah */
+:root[data-ui="gta"] :is(.amt,.kpi .v,.stat .v){font-family:"Bebas Neue","Anton",Impact,sans-serif!important;letter-spacing:.04em;font-size:1.25em}
+:root[data-ui="gta"] .pos,:root[data-ui="gta"] .amt:not(.neg){color:#3DDC84!important}
+:root[data-ui="gta"] .neg{color:#ff5a4e!important}
+/* tombol: kotak, huruf kapital tegas */
+:root[data-ui="gta"] button:is(.primary,.soft,.ghost,.chip),:root[data-ui="gta"] .chip{border-radius:3px!important;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+:root[data-ui="gta"] button.primary{background:#3DDC84!important;color:#04130a!important;box-shadow:3px 3px 0 #000!important;border:0!important}
+:root[data-ui="gta"] button.primary:hover{filter:brightness(1.08);transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000!important}
+:root[data-ui="gta"] .chip[aria-pressed="true"]{background:#fff!important;color:#000!important}
+/* sidebar: hitam pekat, tab aktif seperti menu pause (teks putih tebal), wordmark huruf tebal */
+:root[data-ui="gta"] .side{background:#07050c!important}
+:root[data-ui="gta"] .side .nav a[aria-current="page"]{color:#fff!important;font-weight:700;text-shadow:1px 1px 0 #000}
+:root[data-ui="gta"] .side .nav a[aria-current="page"] .ic{stroke:#3DDC84!important}
+:root[data-ui="gta"] .side-brand .mark{font-family:"Anton",Impact,sans-serif!important;font-weight:400;font-style:italic;letter-spacing:.08em;font-size:27px;text-shadow:2px 2px 0 #000}
+:root[data-ui="gta"] .bar{border-radius:2px!important;background:rgba(255,255,255,.12)!important}
+:root[data-ui="gta"] .bar i{border-radius:2px!important;background:#3DDC84!important}
+:root[data-ui="gta"] input,:root[data-ui="gta"] select,:root[data-ui="gta"] textarea{border-radius:3px!important;background:rgba(0,0,0,.55)!important;border-color:rgba(255,255,255,.18)!important}
+:root[data-ui="gta"] .pill{border-radius:3px!important;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+/* kotak "Wasted"-style untuk pemberitahuan */
+:root[data-ui="gta"] .notice{background:rgba(0,0,0,.85)!important;border-left:4px solid #3DDC84!important;border-radius:2px!important;font-weight:600}
+
+/* kartu Pengaturan › Tema spesial */
+#th-card .th-tile{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;border-radius:10px;overflow:hidden;border:2px solid var(--line);margin-top:8px}
+#th-card .th-tile.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+#th-card .th-prev{display:block;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='140' viewBox='0 0 600 140'%3E%3Cpath fill='%230b0712' d='M0 140V96h18V70h14v26h10V58h22v38h8V80h16v16h12V40h6V30h10v10h6v56h10V74h20v22h8V64h14V50h10v14h8v32h12V86h16v10h10V44h24v52h8V78h18v18h10V62h12V40h4v22h10v34h14V82h18v14h8V54h20v42h10V72h14v24h12V36h8V26h8v10h8v60h10V80h16v16h10V66h18v30h12V58h22v38h10V88h20v52z'/%3E%3C/svg%3E") left bottom/300px 70px repeat-x,linear-gradient(180deg,#120b24 0%,#2a1145 34%,#6a1f55 58%,#c8434a 78%,#f39a3a 100%);position:relative}
+#th-card .th-sun{position:absolute;left:50%;top:44px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:linear-gradient(#ffd36b,#ff7a3d);box-shadow:0 0 30px #ff9a3d}
+#th-card .th-name{white-space:nowrap;position:absolute;left:12px;top:10px;font:400 italic 28px/1 "Anton",Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000;letter-spacing:.03em}
+#th-card .th-money{position:absolute;right:12px;top:12px;font:400 22px/1 "Bebas Neue",Impact,sans-serif;color:#3DDC84;text-shadow:2px 2px 0 #000;letter-spacing:.05em}
+#th-card .th-cap{display:block;padding:8px 12px;font-size:12.5px;color:var(--muted);background:var(--inner)}
+#th-card .th-cap b{color:var(--ink)}
+#th-card .actions{margin-top:10px}

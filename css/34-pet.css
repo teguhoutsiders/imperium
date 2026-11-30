@@ -91,3 +91,5 @@
 #imp-pet.pe-live.pe-flip .pe-bub{transform:translateX(-50%)}
 @keyframes peWalk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
 @keyframes peSad{0%,100%{transform:translateY(0) scale(1,1)}30%,70%{transform:translateY(4px) scale(1.04,.94) rotate(-3deg)}}
+@media (max-width:760px){#imp-pet{width:calc(var(--pz,96px) * .62);height:calc(var(--pz,96px) * .62)}}
+#pe-card .pe-mini{width:72px;height:72px}
