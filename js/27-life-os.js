@@ -268,7 +268,7 @@
       case "link":if(has(i.title,i.url))add("Link","overview",i.title,i.url);break;
       case "job":if(has(i.company,i.role,i.notes))add(T("Application","Lamaran"),"career",i.company,(i.role||"")+" · "+jst(i.status));break;
       case "venture":if(has(i.name,i.desc))add(T("Venture","Usaha"),"ventures",i.name,"",i.id);break;
-      case "fin":if(i.type==="transaksi"&&has(i.name,i.note))add("Record","record",i.name||"—",(i.dir==="in"?"+":"−")+rp(i.amount).replace("−","")+" · "+fmtD(i.date));else if(i.type&&i.type!=="transaksi"&&i.type!=="transfer"&&has(i.name))add(i.type==="aset"?T("Asset","Aset"):T("Liability","Kewajiban"),i.type==="aset"?"aset":"hutang",i.name,rp(i.amount));break;
+      case "fin":if(i.type==="transaksi"&&has(i.name,i.note))add("Record","record",i.name||"—",(i.dir==="in"?"+":"−")+rp(i.amount).replace("−","")+" · "+fmtD(i.date));else if(i.type&&i.type!=="transaksi"&&i.type!=="transfer"&&has(i.name,i.sym,i.group,i.note))add(i.type==="aset"?T("Asset","Aset"):T("Liability","Kewajiban"),i.type==="aset"?"aset":"hutang",i.name+(i.sym?" · "+i.sym:""),rp(i.amount));break;
       case "sub":if(has(i.name,i.note))add("Lead time","masa-aktif",i.name,i.end?fmtD(i.end):"");break;
       case "file":if(has(i.name))add(T("File","Berkas"),"files",i.name,"");break;
     }});

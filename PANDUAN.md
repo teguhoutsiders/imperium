@@ -36,4 +36,4 @@ Buka <https://teguhoutsiders.github.io/imperium/>, masuk dengan email & password
 - `index.html`: kerangka halaman saja.
 - `css/`: tampilan, berurutan sesuai nomor (urutan penting, yang belakang menimpa yang depan).
 - `js/`: logika tiap menu, berurutan sesuai nomor.
-- Setelah mengubah file di `js/` atau `css/`, jalankan `python3 tools/stamp.py` agar browser memuat versi baru, dan naikkan nomor cache di `sw.js` (`imperium-shell-vNN`) serta di `js/22-…` dengan nomor yang sama.
+- Setelah mengubah file di `js/` atau `css/`, jalankan `python3 tools/stamp.py` agar browser memuat versi baru, dan naikkan nomor cache di `sw.js` (`imperium-shell-vNN`). Tanda "versi baru tersedia" membaca nomor itu sendiri, jadi `js/22-…` tidak perlu diubah.

@@ -1210,7 +1210,7 @@
     add("Renewals",[["Name","Ends on","Days left","Renews","Cost (Rp)","Notes"]].concat(byKind("sub").map(x=>[x.name||"",x.end||"",x.end?daysLeft(x.end):"",CYC[x.cycle||"month"]||"",+x.cost||0,x.note||""])));
     add("Links",[["Name","URL","Category","In shortcuts"]].concat(byKind("link").map(l=>[l.title||"",l.url||"",catOf(l),l.pinned?"Yes":"No"])));
     const fs=byKind("fin"),liabs=fs.filter(f=>f.type==="liabilitas");
-    add("Assets",[["Group","Name","Date","Amount (Rp)","Notes"]].concat(fs.filter(f=>f.type==="aset").map(f=>[f.group||"",f.name||"",f.date||"",+f.amount||0,f.note||""])));
+    add("Assets",[["Group","Name","Date","Amount (Rp)","Notes","Type","Code","Quantity","Buy price/unit (Rp)","Current price/unit (Rp)","Cost (Rp)","Gain/loss (Rp)"]].concat(fs.filter(f=>f.type==="aset").map(f=>{const k=invOf(f),c=invCost(f);return [f.group||"",f.name||"",f.date||"",+f.amount||0,f.note||"",k?INV[k].n[0]:"",f.sym||"",k?+f.qty||0:"",k?+f.buy||0:"",k?+f.price||0:"",k?c:"",k&&c?(+f.amount||0)-c:""]})));
     add("Liabilities",[["Type","Name","Start date","Total debt (Rp)","Paid (Rp)","Remaining (Rp)","Monthly (Rp)","Due day","Notes"]].concat(liabs.map(l=>{const st=liabStats(l);return [l.ltype==="recurring"?"Recurring":"Debt",l.name||"",l.date||"",+l.amount||0,st.paid,st.rest,+l.installment||0,l.dueDay||"",l.note||""]})));
     const lname=id=>(liabs.find(l=>l.id===id)||{}).name||"";
     add("Installments",[["Liability","Date","Amount (Rp)","Description","Photos"]].concat(byKind("pay").slice().sort(byDateDesc).map(p=>[lname(p.liab),p.date||"",+p.amount||0,p.note||"",(p.evidence||[]).length])));
@@ -2230,25 +2230,78 @@
 
   /* ----- Aset ----- */
   const ASSL=["New asset","Edit asset","Add asset"];
+  /* investasi: nilai = jumlah × pengali × harga sekarang; disimpan juga di amount supaya
+     Ringkasan, Kekayaan bersih, Grafik dan ekspor tetap memakai satu angka yang sama */
+  const INV={saham:{n:["Stocks","Saham"],u:["lot","lot"],m:100,p:["per share","per lembar"]},emas:{n:["Gold","Emas"],u:["gram","gram"],m:1,p:["per gram","per gram"]},kripto:{n:["Crypto","Kripto"],u:["coins","koin"],m:1,p:["per coin","per koin"]},reksa:{n:["Mutual fund","Reksa dana"],u:["units","unit"],m:1,p:["per unit (NAV)","per unit (NAB)"]}};
+  const invOf=f=>f&&INV[f.inv]?f.inv:"";
+  const invCost=f=>{const k=invOf(f);return k?(+f.qty||0)*INV[k].m*(+f.buy||0):0};
+  const invVal=f=>{const k=invOf(f);return k?(+f.qty||0)*INV[k].m*(+f.price||0):(+f.amount||0)};
+  const fmtQty=n=>Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:8});
+  const fmtPx=n=>Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:4});
+  function syncAsetInv(){
+    const k=$("aset-inv").value,on=!!INV[k];
+    $("aset-invbox").hidden=!on;
+    $("aset-amt").required=!on;$("aset-amt").readOnly=on;$("aset-amt-lab").classList.toggle("inv-auto",on);
+    ["aset-qty","aset-px"].forEach(i=>{$(i).required=on});
+    if(on){const d=INV[k];
+      $("aset-qty-lab").textContent=TT("Quantity","Jumlah")+" ("+TT(d.u[0],d.u[1])+")";
+      $("aset-buy-lab").textContent=TT("Buy price","Harga beli")+" "+TT(d.p[0],d.p[1])+" (Rp)";
+      $("aset-px-lab").textContent=TT("Current price","Harga sekarang")+" "+TT(d.p[0],d.p[1])+" (Rp)";
+      if(!$("aset-group").value.trim())$("aset-group").placeholder=TT(d.n[0],d.n[1]);
+    }else $("aset-group").placeholder=TT("e.g. Vehicles, Savings, Property","mis. Kendaraan, Tabungan, Properti");
+    calcAsetInv();
+  }
+  function calcAsetInv(){
+    const k=$("aset-inv").value;if(!INV[k]){$("aset-calc").textContent="";return}
+    const q=parseAmt($("aset-qty").value),b=parseAmt($("aset-buy").value),px=parseAmt($("aset-px").value),m=INV[k].m;
+    const val=(q||0)*m*(px||0),cost=(q||0)*m*(b||0);
+    $("aset-amt").value=val?Math.round(val).toLocaleString("id-ID"):"";
+    let t=TT("Value","Nilai")+" "+rp(Math.round(val));
+    if(k==="saham"&&q)t+=" · "+fmtQty(q*100)+" "+TT("shares","lembar");
+    if(cost>0&&val>0){const g=val-cost;t+=" · "+TT("cost","modal")+" "+rp(Math.round(cost))+" · "+(g>=0?"+":"−")+rp(Math.abs(Math.round(g))).replace("−","")+" ("+(g>=0?"+":"−")+Math.abs(g/cost*100).toFixed(1).replace(".",",")+"%)"}
+    $("aset-calc").textContent=t;
+  }
+  $("aset-inv").addEventListener("change",syncAsetInv);
+  ["aset-qty","aset-buy","aset-px"].forEach(i=>$(i).addEventListener("input",calcAsetInv));
+  function resetAset(){$("f-aset").reset();syncAsetInv();setEditing("aset",null,ASSL)}
   $("f-aset").addEventListener("submit",async e=>{
     e.preventDefault();
-    const name=$("aset-name").value.trim(),amount=parseAmt($("aset-amt").value);
-    if(!name)return;if(isNaN(amount)){notice("Amount must be a number, e.g. 1.500.000.");return}
-    const data={type:"aset",name,amount,group:$("aset-group").value.trim().slice(0,60),date:$("aset-date").value||today(),note:$("aset-note").value.trim()};
-    if(await save("fin",editing.aset,data)){$("f-aset").reset();setEditing("aset",null,ASSL)}
+    const k=$("aset-inv").value,on=!!INV[k],name=$("aset-name").value.trim();if(!name)return;
+    let amount=parseAmt($("aset-amt").value);
+    const data={type:"aset",name,group:$("aset-group").value.trim().slice(0,60),date:$("aset-date").value||today(),note:$("aset-note").value.trim(),inv:"",sym:"",qty:0,buy:0,price:0};
+    if(on){
+      const q=parseAmt($("aset-qty").value),b=parseAmt($("aset-buy").value),px=parseAmt($("aset-px").value);
+      if(!(q>0)||!(px>0)){notice(TT("Fill in the quantity and current price.","Isi jumlah dan harga sekarang."));return}
+      Object.assign(data,{inv:k,sym:$("aset-sym").value.trim().toUpperCase().slice(0,20),qty:q,buy:isNaN(b)?0:b,price:px,priceAt:today()});
+      if(!data.group)data.group=TT(INV[k].n[0],INV[k].n[1]);
+      amount=Math.round(invVal(data));
+    }else if(isNaN(amount)){notice("Amount must be a number, e.g. 1.500.000.");return}
+    notice("");data.amount=amount;
+    if(await save("fin",editing.aset,data))resetAset();
   });
-  $("aset-cancel").onclick=()=>{$("f-aset").reset();setEditing("aset",null,ASSL)};
+  $("aset-cancel").onclick=resetAset;
+  function editAset(f,focusPx){
+    $("aset-inv").value=invOf(f);
+    $("aset-group").value=f.group||"";$("aset-sym").value=f.sym||"";
+    $("aset-qty").value=f.qty?fmtQty(f.qty):"";$("aset-buy").value=f.buy?fmtPx(f.buy):"";$("aset-px").value=f.price?fmtPx(f.price):"";
+    $("aset-name").value=f.name||"";$("aset-amt").value=fmtIn(f.amount)||"0";$("aset-date").value=f.date||"";$("aset-note").value=f.note||"";
+    syncAsetInv();setEditing("aset",f.id,ASSL);setFormOpen("aset",true);
+    const x=$(focusPx?"aset-px":"aset-name");x.focus();if(focusPx)x.select();
+  }
   $("aset-list").addEventListener("click",e=>{
     const rn=e.target.closest("button[data-agren]");
     if(rn){agEdit=rn.dataset.agren;renderAssets();const x=$("aset-list").querySelector("[data-agin]");if(x){x.focus();x.select()}return}
     const ag=e.target.closest("button[data-agadd]");
-    if(ag){$("f-aset").reset();setEditing("aset",null,ASSL);setFormOpen("aset",true);$("aset-group").value=ag.dataset.agadd;$("aset-name").focus();return}
+    if(ag){resetAset();setFormOpen("aset",true);$("aset-group").value=ag.dataset.agadd;
+      const one=byKind("fin").find(f=>f.type==="aset"&&String(f.group||"").trim()===ag.dataset.agadd&&invOf(f));if(one){$("aset-inv").value=one.inv;syncAsetInv()}
+      $("aset-name").focus();return}
+    const px=e.target.closest("button[data-aspx]");
+    if(px){const f=items.find(i=>i.id===px.dataset.aspx);if(f)editAset(f,true);return}
     const b=e.target.closest("button[data-edit]");if(!b)return;
     const f=items.find(i=>i.id===b.dataset.edit);if(!f)return;
-    $("aset-group").value=f.group||"";
-    $("aset-name").value=f.name||"";$("aset-amt").value=fmtIn(f.amount)||"0";$("aset-date").value=f.date||"";$("aset-note").value=f.note||"";
-    setEditing("aset",f.id,ASSL);$("aset-name").focus();
+    editAset(f,false);
   });
+  syncAsetInv();addEventListener("imp-lang",syncAsetInv);
 
   /* ----- Hutang ----- */
   const DEBL=["New liability","Edit liability","Add liability"];
@@ -2343,13 +2396,19 @@
     const gsum=g=>G[g].reduce((s,f)=>s+(+f.amount||0),0);
     const names=Object.keys(G).filter(Boolean).sort((a,b)=>gsum(b)-gsum(a)||a.localeCompare(b));
     $("aset-groups").innerHTML=names.map(g=>'<option value="'+esc(g)+'"></option>').join("");
-    $("aset-sum").innerHTML='<div class="stat"><div class="k">Total assets</div><div class="v">'+rp(A)+'</div></div><div class="stat"><div class="k">'+TT("Groups","Grup")+'</div><div class="v">'+names.length+'</div></div><div class="stat net"><div class="k">Net worth</div><div class="v'+(net<0?' neg':'')+'">'+signRp(net)+'</div><div class="s">'+TT("Assets minus remaining debts","Aset dikurangi sisa hutang")+'</div></div>';
+    const iv=as.filter(invOf),ivV=iv.reduce((s,f)=>s+(+f.amount||0),0),ivC=iv.filter(f=>invCost(f)>0),ivG=ivC.reduce((s,f)=>s+(+f.amount||0)-invCost(f),0),ivB=ivC.reduce((s,f)=>s+invCost(f),0);
+    $("aset-sum").innerHTML='<div class="stat"><div class="k">Total assets</div><div class="v">'+rp(A)+'</div></div>'+(iv.length?'<div class="stat"><div class="k">'+TT("Investments","Investasi")+'</div><div class="v">'+rp(ivV)+'</div>'+(ivB>0?'<div class="s '+(ivG>=0?'pos':'neg')+'">'+(ivG>=0?'+':'−')+rp(Math.abs(ivG)).replace("−","")+' ('+(ivG>=0?'+':'−')+Math.abs(ivG/ivB*100).toFixed(1).replace(".",",")+'%)</div>':'')+'</div>':'<div class="stat"><div class="k">'+TT("Groups","Grup")+'</div><div class="v">'+names.length+'</div></div>')+'<div class="stat net"><div class="k">Net worth</div><div class="v'+(net<0?' neg':'')+'">'+signRp(net)+'</div><div class="s">'+TT("Assets minus remaining debts","Aset dikurangi sisa hutang")+'</div></div>';
     if(!ready){el.innerHTML='<div class="empty">Loading finance…</div>';return}
-    if(!as.length){el.innerHTML='<div class="empty">No assets yet. Add savings, vehicles, gold or anything you own.</div>';return}
+    if(!as.length){el.innerHTML='<div class="empty">'+TT("No assets yet. Add property, vehicles, savings, or investments such as stocks, gold and crypto.","Belum ada aset. Tambahkan properti, kendaraan, tabungan, atau investasi seperti saham, emas dan kripto.")+'</div>';return}
     if(G[""])names.push("");
     /* urutan grup ikut pilihan urutkan; "Tanpa grup" tetap paling bawah */
     {const gt=g=>Math.max(0,...G[g].map(fsTime)),cmp=fsCmp("aset",gsum,g=>g,gt),noG=names.filter(g=>!g);names.splice(0,names.length,...names.filter(Boolean).sort(cmp),...noG)}
-    const row=f=>'<li><div class="grow"><div class="ttl">'+esc(f.name)+'</div><div class="meta">'+(f.date?'<span class="mono">'+esc(fmtDate(f.date))+'</span>':'')+(f.note?'<span>'+esc(f.note)+'</span>':'')+'</div></div><span class="amt">'+rp(f.amount)+'</span>'+rowActs(f.id)+'</li>';
+    const row=f=>{const k=invOf(f);let meta='',gain='';
+      if(k){const d=INV[k],c=invCost(f),v=+f.amount||0;
+        meta='<span class="pill p-acc">'+TT(d.n[0],d.n[1])+(f.sym?' · '+esc(f.sym):'')+'</span><span class="mono">'+fmtQty(f.qty)+' '+TT(d.u[0],d.u[1])+' × '+rp(f.price)+'</span>'+(f.buy?'<span class="mono">'+TT("buy","beli")+' '+rp(f.buy)+'</span>':'')+(f.priceAt?'<span>'+TT("price as of","harga per")+' '+esc(fmtDate(f.priceAt))+'</span>':'');
+        if(c>0){const g=v-c,pc=g/c*100;gain='<span class="inv-g '+(g>=0?'up':'dn')+' mono">'+(g>=0?'+':'−')+rp(Math.abs(g)).replace("−","")+' · '+(g>=0?'+':'−')+Math.abs(pc).toFixed(1).replace(".",",")+'%</span>'}}
+      else meta=f.date?'<span class="mono">'+esc(fmtDate(f.date))+'</span>':'';
+      return '<li'+(k?' class="inv-row"':'')+'><div class="grow"><div class="ttl">'+esc(f.name)+'</div><div class="meta">'+meta+(f.note?'<span>'+esc(f.note)+'</span>':'')+'</div></div><span class="inv-amt"><span class="amt">'+rp(f.amount)+'</span>'+gain+'</span>'+(k?'<button type="button" class="ghost inv-px" data-aspx="'+esc(f.id)+'" title="'+TT("Update price","Perbarui harga")+'">'+TT("Price","Harga")+'</button>':'')+rowActs(f.id)+'</li>'};
     el.innerHTML=sortBar("aset")+names.map(g=>{
       const sum=gsum(g),pct=A>0?Math.round(sum/A*100):0;
       const head=agEdit===g&&g?'<input class="ct-in" data-agin="'+esc(g)+'" maxlength="60" value="'+esc(g)+'" aria-label="'+TT("Group name","Nama grup")+'">'
@@ -2544,32 +2603,59 @@
     arr.splice(Math.max(0,Math.min(arr.length,pos-1)),0,t);
     menuOrder[g]=arr;applyMenu();renderMenuCard();saveMenu();
   }
+  /* Urutan menu: satu pohon ringkas. Seret pegangan ⠿ (mouse atau jari) untuk memindah;
+     submenu tampil sebagai chip di bawah grupnya. Keyboard: fokus ke pegangan, lalu panah. */
+  const GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+  let moDrag=null;
   function renderMenuCard(){
-    const host=$("menu-ord");if(!host)return;
+    const host=$("menu-ord");if(!host||moDrag)return;
     const tops=topEls();
-    const rowsTop='<div class="mo-grp mo-top"><h4>'+TT("Main menu","Menu utama")+'</h4>'+tops.map((c,i)=>{const k=topKey(c);
-        return '<div class="mo-row"><select class="mo-n" data-mo-top="'+k+'" aria-label="Row number">'+tops.map((_,j)=>'<option value="'+(j+1)+'"'+(j===i?' selected':'')+'>'+(j+1)+'</option>').join("")+'</select>'
-          +'<span class="mo-name">'+esc(topName(c))+(c.matches(".ngrp")?' <small class="hint">· '+TT("group","grup")+'</small>':'')+'</span>'
-          +'<button type="button" class="ghost" data-mo-tup="'+k+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button>'
-          +'<button type="button" class="ghost" data-mo-tdn="'+k+'" aria-label="Move down"'+(i===tops.length-1?' disabled':'')+'>↓</button></div>'}).join("")
-      +'<p class="hint">'+TT("Settings always stays at the bottom.","Pengaturan selalu di paling bawah.")+'</p></div><h3 class="set-h mo-subh">'+TT("Submenus","Submenu")+'</h3>';
-    host.innerHTML=rowsTop+Array.prototype.map.call(document.querySelectorAll(".ngrp"),ng=>{
-      const g=ng.dataset.ng,tabs=curOrder(g);
-      return '<div class="mo-grp"><h4>'+esc(ng.querySelector(".ng-btn .ni").textContent)+'</h4>'+tabs.map((t,i)=>{
-        const nm=nsubOf(g).querySelector('a[data-tab="'+t+'"] .ni').textContent;
-        return '<div class="mo-row"><select class="mo-n" data-mo-g="'+g+'" data-mo-t="'+t+'" aria-label="Row number">'+tabs.map((_,k)=>'<option value="'+(k+1)+'"'+(k===i?' selected':'')+'>'+(k+1)+'</option>').join("")+'</select>'
-          +'<span class="mo-name">'+esc(nm)+'</span>'
-          +'<button type="button" class="ghost" data-mo-up="'+t+'" data-mo-g="'+g+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button>'
-          +'<button type="button" class="ghost" data-mo-dn="'+t+'" data-mo-g="'+g+'" aria-label="Move down"'+(i===tabs.length-1?' disabled':'')+'>↓</button></div>';
-      }).join("")+'</div>';
-    }).join("");
+    host.innerHTML='<ol class="mo2" data-mo-list="__top">'+tops.map((c,i)=>{
+      const k=topKey(c),grp=c.matches(".ngrp"),g=grp?c.dataset.ng:"",tabs=grp?curOrder(g):[];
+      const chips=grp?'<ol class="mo2-sub" data-mo-list="'+g+'">'+tabs.map(t=>{const a=nsubOf(g).querySelector('a[data-tab="'+t+'"] .ni');
+          return '<li class="mo2-chip" data-mo-key="'+t+'"><button type="button" class="mo2-grip" data-mo-grip aria-label="'+TT("Move","Pindahkan")+' '+esc(a?a.textContent:t)+'">'+GRIP+'</button><span>'+esc(a?a.textContent:t)+'</span></li>'}).join("")+'</ol>':'';
+      return '<li class="mo2-it'+(grp?' grp':'')+'" data-mo-key="'+k+'"><div class="mo2-head"><button type="button" class="mo2-grip" data-mo-grip aria-label="'+TT("Move","Pindahkan")+' '+esc(topName(c))+'">'+GRIP+'</button><span class="mo2-no mono">'+(i+1)+'</span><span class="mo2-name">'+esc(topName(c))+'</span>'+(grp?'<span class="mo2-cnt">'+tabs.length+' '+TT("submenus","submenu")+'</span>':'')+'</div>'+chips+'</li>';
+    }).join("")+'</ol><p class="hint mo2-note">'+TT("Drag ⠿ to reorder. Settings and Info always stay at the bottom.","Seret ⠿ untuk mengubah urutan. Pengaturan dan Info selalu di paling bawah.")+'</p>';
   }
-  $("menu-card").addEventListener("change",e=>{const t=e.target.closest("select[data-mo-top]");if(t){moveTop(t.dataset.moTop,+t.value);return}const s=e.target.closest("select[data-mo-t]");if(s)moveTab(s.dataset.moG,s.dataset.moT,+s.value)});
+  function moCommit(list){
+    const keys=[...list.children].map(li=>li.dataset.moKey),id=list.dataset.moList;
+    if(id==="__top"){if(keys.join()===effTop().join())return;menuOrder.__top=keys}
+    else{if(keys.join()===effOrder(id).join())return;menuOrder[id]=keys}
+    applyMenu();saveMenu();
+  }
+  $("menu-card").addEventListener("pointerdown",e=>{
+    const gr=e.target.closest("[data-mo-grip]");if(!gr||e.button>0)return;
+    const it=gr.closest("[data-mo-key]"),list=it.parentElement;
+    moDrag={it,list,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,horiz:list.classList.contains("mo2-sub")};
+    try{gr.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();
+  });
+  $("menu-card").addEventListener("pointermove",e=>{
+    const d=moDrag;if(!d||e.pointerId!==d.id)return;
+    if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;d.on=true;d.it.classList.add("mo2-drag");d.list.classList.add("mo2-sorting")}
+    const sibs=[...d.list.children].filter(c=>c!==d.it);
+    let before=null;
+    for(const c of sibs){const r=c.getBoundingClientRect();
+      if(d.horiz){if(e.clientY<r.top){before=c;break}if(e.clientY<=r.bottom&&e.clientX<r.left+r.width/2){before=c;break}}
+      else if(e.clientY<r.top+r.height/2){before=c;break}}
+    if(before!==d.it.nextElementSibling||(!before&&d.it!==d.list.lastElementChild)){if(before)d.list.insertBefore(d.it,before);else d.list.appendChild(d.it)}
+  });
+  function moEnd(e){
+    const d=moDrag;if(!d||(e&&e.pointerId!==d.id))return;moDrag=null;
+    d.it.classList.remove("mo2-drag");d.list.classList.remove("mo2-sorting");
+    if(d.on)moCommit(d.list);renderMenuCard();
+  }
+  $("menu-card").addEventListener("pointerup",moEnd);$("menu-card").addEventListener("pointercancel",moEnd);
+  $("menu-card").addEventListener("keydown",e=>{
+    const gr=e.target.closest("[data-mo-grip]");if(!gr)return;
+    const dir={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(!dir)return;e.preventDefault();
+    const it=gr.closest("[data-mo-key]"),list=it.parentElement,key=it.dataset.moKey,id=list.dataset.moList;
+    const sib=dir<0?it.previousElementSibling:it.nextElementSibling;if(!sib)return;
+    if(dir<0)list.insertBefore(it,sib);else list.insertBefore(sib,it);
+    moCommit(list);renderMenuCard();
+    const f=$("menu-ord").querySelector('[data-mo-list="'+id+'"]>[data-mo-key="'+key+'"] [data-mo-grip]');if(f)f.focus();
+  });
   $("menu-card").addEventListener("click",e=>{
-    const tu=e.target.closest("[data-mo-tup]");if(tu){const i=effTop().indexOf(tu.dataset.moTup);if(i>0)moveTop(tu.dataset.moTup,i);return}
-    const td=e.target.closest("[data-mo-tdn]");if(td){const o=effTop(),i=o.indexOf(td.dataset.moTdn);if(i>=0&&i<o.length-1)moveTop(td.dataset.moTdn,i+2);return}
-    const up=e.target.closest("[data-mo-up]");if(up){const g=up.dataset.moG,i=curOrder(g).indexOf(up.dataset.moUp);if(i>0)moveTab(g,up.dataset.moUp,i);return}
-    const dn=e.target.closest("[data-mo-dn]");if(dn){const g=dn.dataset.moG,o=curOrder(g),i=o.indexOf(dn.dataset.moDn);if(i>=0&&i<o.length-1)moveTab(g,dn.dataset.moDn,i+2);return}
     if(e.target.closest("#menu-reset")){menuOrder={};applyMenu();renderMenuCard();saveMenu()}
   });
   addEventListener("hashchange",renderMenuCard);
@@ -2673,7 +2759,7 @@
     const lc=v=>String(v||"").toLowerCase(),cs=getComputedStyle(document.documentElement),hx=v=>{v=(v||"").trim();return HEX.test(v)?v:""};
     let h=BGCS.map(b=>'<button type="button" class="chip" data-bgc-opt="'+b[0]+'" aria-pressed="'+(lc(prefs.bgCol)===lc(b[0]))+'">'+(b[0]?'<span class="dot" style="background:'+b[0]+'"></span>':'')+b[1]+'</button>').join("");
     if(prefs.bgCol&&!BGCS.some(b=>lc(b[0])===prefs.bgCol))h+='<button type="button" class="chip" data-bgc-opt="'+prefs.bgCol+'" aria-pressed="true"><span class="dot" style="background:'+prefs.bgCol+'"></span>Custom</button>';
-    $("bgc-opts").innerHTML=h;
+    if($("bgc-opts"))$("bgc-opts").innerHTML=h;
     const curBg=prefs.bgCol||hx(cs.getPropertyValue("--bg"))||"#eef0f3";
     if(lc($("bgc-custom").value)!==lc(curBg))$("bgc-custom").value=curBg;
     const ink=hx(cs.getPropertyValue("--ink"))||"#16181E";

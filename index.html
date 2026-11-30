@@ -13,12 +13,12 @@
 <script src="imp-shim.js"></script>
 <script src="js/01-main.js?v=3ac5f58a"></script>
 <link rel="stylesheet" href="css/02-style.css?v=539edaa6"></head><body>
-<div id="imp-splash" aria-hidden="true"><link rel="stylesheet" href="css/03-style.css?v=a3623a54"><div class="sp-w"><div class="sp-l"><img id="imp-splash-img" src="icon-512-v2.png" alt=""></div><div class="sp-t">IMPERIUM</div><div class="sp-b"><i></i></div></div></div>
+<div id="imp-splash" aria-hidden="true"><link rel="stylesheet" href="css/03-style.css?v=9937b2e0"><div class="sp-w"><div class="sp-l"><img id="imp-splash-img" src="icon-512-v2.png" alt=""></div><div class="sp-t">IMPERIUM</div><div class="sp-b"><i></i></div></div></div>
 <script src="js/02-main.js?v=41d5c336"></script>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="css/04-layout-wordmark-header-tab-bar-e.css?v=481a9e2e">
-<link rel="stylesheet" href="css/05-imperium-v-nov22-ikon-pelatihan-.css?v=da1d7c6f">
+<link rel="stylesheet" href="css/05-imperium-v-nov22-ikon-pelatihan-.css?v=3d2dc98a">
 
 <link rel="stylesheet" href="css/06-v-nov25-warna-uang-hijau-merah-m.css?v=87b92ce3">
 <link rel="stylesheet" href="css/07-style.css?v=f67ef059">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="css/09-penanda-ulang-belajar-basic-engl.css?v=f79ff0a7">
 <link rel="stylesheet" href="css/10-layar-pilihan-menu-kartu-setelah.css?v=cc41cfe9">
 <link rel="stylesheet" href="css/11-8-efek-gerakan-tambahan-pengatur.css?v=e59e6550">
-<link rel="stylesheet" href="css/12-style.css?v=792602d0">
+<link rel="stylesheet" href="css/12-style.css?v=0cc1c840">
 <link rel="stylesheet" href="css/13-header-tiap-menu.css?v=01e4cbbc">
 <link rel="stylesheet" href="css/14-tabel-border-bisa-diatur-ubah-le.css?v=9b15db7f">
 <link rel="stylesheet" href="css/15-excel-handle-ubah-tinggi-baris-t.css?v=adc91a77">
@@ -502,14 +502,32 @@
     <div class="split wide-l"><div class="lcol">
     <form class="entry" id="f-aset" autocomplete="off">
       <p class="formtitle" id="ft-aset">New asset</p>
+      <label class="wide">Asset type
+        <select id="aset-inv"><option value="">General (property, vehicle, savings…)</option><option value="saham">Stocks</option><option value="emas">Gold</option><option value="kripto">Crypto</option><option value="reksa">Mutual fund</option></select>
+      </label>
       <label>Name
-        <input id="aset-name" required maxlength="150" placeholder="e.g. Savings, Motorbike, Gold">
+        <input id="aset-name" required maxlength="150" placeholder="e.g. Savings, Motorbike, BBCA">
       </label>
       <label>Group
         <input id="aset-group" maxlength="60" list="aset-groups" placeholder="e.g. Vehicles, Savings, Gold">
         <datalist id="aset-groups"></datalist>
       </label>
-      <label>Value (Rp)
+      <div class="inv-box wide" id="aset-invbox" hidden>
+        <label>Code / symbol
+          <input id="aset-sym" maxlength="20" placeholder="e.g. BBCA, BTC, Antam" autocapitalize="characters">
+        </label>
+        <label><span id="aset-qty-lab">Quantity</span>
+          <input id="aset-qty" inputmode="decimal" placeholder="10">
+        </label>
+        <label><span id="aset-buy-lab">Buy price per unit (Rp)</span>
+          <input id="aset-buy" inputmode="decimal" placeholder="9.500">
+        </label>
+        <label><span id="aset-px-lab">Current price per unit (Rp)</span>
+          <input id="aset-px" inputmode="decimal" placeholder="9.800">
+        </label>
+        <p class="hint inv-calc" id="aset-calc"></p>
+      </div>
+      <label id="aset-amt-lab">Value (Rp)
         <input id="aset-amt" required inputmode="numeric" placeholder="1.500.000">
       </label>
       <label>Date
@@ -638,15 +656,13 @@
     <a class="setcard info-mob" href="#info"><b>Info</b><span class="hint">Storage &amp; database usage</span></a>
     <div class="setcard" id="menu-card">
       <h3 class="set-h">Menu order</h3>
-      <p class="hint">Pick the row number for each menu and submenu. It applies to the sidebar right away and is saved to your account.</p>
+      <p class="hint">Drag to set the order of menus and submenus. It applies to the sidebar right away and is saved to your account.</p>
       <div id="menu-ord"></div>
       <div class="actions"><button type="button" class="ghost" id="menu-reset">Reset to default order</button></div>
     </div>
     <div class="setcard">
       <h3 class="set-h">Background</h3>
       <div class="set-row">
-        <span class="set-lab" id="lab-bgc">Background color</span>
-        <div class="filters" id="bgc-opts" role="group" aria-labelledby="lab-bgc"></div>
         <div class="colorrow"><label for="bgc-custom">Custom color</label><input type="color" id="bgc-custom" class="colorin" aria-label="Custom background color"></div>
       </div>
       <div class="set-row" id="grad-row">
@@ -778,8 +794,8 @@
   </div>
 </div>
 
-<script src="js/03-language-switch-english-bahasa-i.js?v=a1f1d48d"></script>
-<script src="js/04-tabs.js?v=14c49fbc"></script>
+<script src="js/03-language-switch-english-bahasa-i.js?v=e1be0da9"></script>
+<script src="js/04-tabs.js?v=b4f913e1"></script>
 <script src="js/05-ielts-rencana-materi-latihan-kos.js?v=798f044e"></script>
 
 
@@ -794,7 +810,7 @@
 <script src="js/11-basic-english-dari-file-bos-engl.js?v=4cd76391"></script>
 <script src="js/12-pelatihan-basic-english-dibuka-s.js?v=8ef83478"></script>
 <script src="js/13-animasi-pindah-menu-riak-tombol-.js?v=d6360f31"></script>
-<script src="js/14-imperium-extra2-countdown-timer-.js?v=47dbeb90"></script>
+<script src="js/14-imperium-extra2-countdown-timer-.js?v=fb011df6"></script>
 <script src="js/15-imperium-v-nov25-warna-uang-hany.js?v=7c894b3f"></script>
 <script src="js/16-excel-bos-teguh-2026-11-19-lemba.js?v=8bee1636"></script>
 <script src="js/17-imperium-excel-paket-excel-bos-t.js?v=0e63c46a"></script>
@@ -802,7 +818,7 @@
 <script src="js/19-imperium-header-tiap-menu-stopwa.js?v=9cfcda1d"></script>
 <script src="js/20-imperium-zoom-in-zoom-out-untuk-.js?v=bc272916"></script>
 <script src="js/21-imperium-excel-shortcut-alt-ala-.js?v=d8fb175d"></script>
-<script src="js/22-tab-yang-dibiarkan-terbuka-1-lew.js?v=107eef96"></script>
+<script src="js/22-tab-yang-dibiarkan-terbuka-1-lew.js?v=bb02001e"></script>
 <link rel="stylesheet" href="css/24-header-tiap-menu-dibekukan-freez.css?v=c0b0e550">
 <script src="js/24-garis-bawah-header-muncul-saat-k.js?v=cb6f742b"></script>
 <link rel="stylesheet" href="css/25-imperium-design-system-teguh-202.css?v=f43c0ef9" id="imp-ds">
@@ -811,11 +827,12 @@
 <script src="js/25-label-pendek-menu-bawah-hp-siste.js?v=9f6cd5fc"></script>
 
 <script src="js/26-info-sisa-penyimpanan-supabase.js?v=2eec370c"></script>
-<script src="js/27-life-os.js?v=6995e867"></script>
+<script src="js/27-life-os.js?v=172fe714"></script>
 <script src="js/28-mobile-nav.js?v=115a0518"></script>
 <link rel="stylesheet" href="css/28-english-academy.css?v=90c5402d">
 <link rel="stylesheet" href="css/29-baris-ringkas.css?v=4f1eb953">
 <script src="js/29-english-academy.js?v=a5ef88f7"></script>
 <link rel="stylesheet" href="css/30-koreksi-2026-11-29.css?v=6bf27750">
+<link rel="stylesheet" href="css/31-ringkasan-pas-laptop.css?v=4261bd48">
 <script src="js/30-koreksi-2026-11-29.js?v=073c05e1"></script>
 </body></html>
