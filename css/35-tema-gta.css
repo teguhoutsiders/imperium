@@ -92,7 +92,7 @@
 :root[data-ui="gta"] .view-title{color:#fff!important}
 :root[data-ui="gta"] :is(.view-sub,.crumb,.topbar p,.topbar .sub){color:#13221a!important;text-shadow:none!important;font-weight:600}
 :root[data-ui="gta"] .main>.panel>:is(.set-h,h3),:root[data-ui="gta"] .rcol>.set-h,:root[data-ui="gta"] .lcol>.set-h{color:#fff!important;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000!important}
-:root[data-ui="gta"] .main .hint:not(:is(.setcard,form.entry,.ovc,.empty) .hint){color:#22342a!important;font-weight:500}
+:root[data-ui="gta"] .main .hint:not(:is(.setcard,form.entry,.ovc,.empty,.be-move-b,.fb .kartu,.ie-hero,.ie-card,.ie-dream,.ie-wk,.ptbl-wrap,.lt-sec,.group,.los-stat,.los-card,.list) .hint):not(.tk-empty){color:#22342a!important;font-weight:500}
 /* judul miring: beri ruang di ujung supaya huruf terakhir tidak terpotong */
 :root[data-ui="gta"] :is(.view-title,.ov-h h3,.set-h,.formtitle,.proj h3,.liab .ttl,.side-brand .mark,.ncard .ttl,.note-card .ttl,.nt-ttl,.ttl){padding-right:.22em}
 :root[data-ui="gta"] :is(.set-h,.formtitle){overflow:visible}
@@ -130,3 +130,34 @@
   :root[data-ui="gta"] .side .nav a[data-tab]:not([aria-current="page"]):hover{background:color-mix(in srgb,var(--gta-tab,#b9d2c2) 22%,transparent)!important}
 }
 :root[data-ui="gta"] .row-actions .danger{color:#ff6b5e!important}
+
+/* ===== Token warna tema Los Santos dikunci (2026-12-01) =====
+   Warna kartu/grup/tombol tidak lagi diturunkan dari "Warna kustom" lama (yang bisa keunguan):
+   semua permukaan memakai abu-arang kehijauan yang sama, teks terang, garis tipis. */
+:root[data-ui="gta"]{--bg:#1c2421!important;--surface:#1b211e!important;--inner:#232b27!important;--sunk:#141917!important;--side:#141917!important;
+  --line:rgba(255,255,255,.12)!important;--ink:#eef3ef!important;--muted:#b9c4bd!important;--accent-soft:#1d3a2a!important;color-scheme:dark}
+:root[data-ui="gta"] .main{--ink:#13221a!important;--muted:#2c3d33!important}
+:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,
+  input,select,textarea,button,.chip,.kpi,.app,.cal-head,.cal,.cal-legend,.be-latih,.be-kotak,.ea-bar,.fb-tab,.mo2-it,.ml-ed,.pe-bub,.group,.sub-grp,.lt-grp,.mgrp,details,.cdw,.los-card,.ftile,.xl-host,#xl-host,.ra-host .row-actions){
+  --ink:#eef3ef!important;--muted:#b9c4bd!important}
+/* kartu/grup berwarna (mis. Lead time "Hari lagi", "Hari berjalan", sub-grup Utilitas/Device): permukaan HUD gelap, judul terang */
+:root[data-ui="gta"] .main :is(.group,section.group,.sub-grp,.lt-grp,.mgrp,details.mg,.rgrp,.subs-sec,.lt-sec){background:rgba(20,24,22,.88)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:6px!important;box-shadow:0 10px 26px rgba(30,40,35,.45)!important}
+:root[data-ui="gta"] .main :is(.group,.sub-grp,.lt-grp,.mgrp,details) :is(summary,h4,.grp-h,.sg-h){color:#eef3ef!important}
+/* tombol "+ … baru" & tombol lembut: hijau-gelap HUD, bukan ungu */
+:root[data-ui="gta"] :is(button.soft,.add-btn,.formtog,button.ftog,.ftoggle,[data-ftog]){background:#24342b!important;color:#3DDC84!important;border:1px solid rgba(61,220,132,.45)!important;box-shadow:2px 2px 0 #000!important}
+:root[data-ui="gta"] :is(.count,.badge,.cnt,.mn-c){background:#24342b!important;color:#d8e2dc!important}
+:root[data-ui="gta"] .count.alert,:root[data-ui="gta"] .mn-c.al{background:#c0392b!important;color:#fff!important}
+/* hasil pemeriksaan otomatis teks-gelap-di-atas-gelap: semua wadah gelap ini memakai teks terang */
+:root[data-ui="gta"] .main :is(.be-move-b,.fb .kartu,.ie-hero,.ie-card,.ie-dream,.ie-wk,.tk-empty,.ptbl-wrap,.lt-sec,.lt-g,.group,.los-stat,.los-card,.los-panel,.sp-prev,.th-tile){
+  --ink:#eef3ef!important;--muted:#b9c4bd!important;color:#eef3ef}
+:root[data-ui="gta"] .main :is(.be-move-b,.fb .kartu,.ie-hero,.ie-card,.ie-dream,.ie-wk,.tk-empty,.ptbl-wrap,.lt-sec,.lt-g,.group,.los-stat,.los-card,.los-panel,.list,.ovc,.setcard,.empty,form.entry) :is(.hint,p,span,small,b,h3,h4,label):not(.pos):not(.neg):not(.mny):not(.pill):not([class*="t-"]):not(.amt){color:inherit}
+:root[data-ui="gta"] .main :is(.be-move-b,.fb .kartu,.ie-hero,.ie-card,.ie-dream,.ie-wk,.ptbl-wrap,.lt-sec,.group,.los-stat,.los-card,.list,.ovc,.setcard,.empty,form.entry) .hint,
+:root[data-ui="gta"] .main .tk-empty{color:#b9c4bd!important}
+:root[data-ui="gta"] .main .group :is(h4,.ag-name,.ag-h h4){color:#eef3ef!important}
+:root[data-ui="gta"] .main .group .ag-tot,:root[data-ui="gta"] .main .group .ag-tot *,:root[data-ui="gta"] .main .group>h4 .mono{color:#3DDC84!important}
+:root[data-ui="gta"] .main .lt-sec>header h3,:root[data-ui="gta"] .main .lt-sec-h h3{color:#fff!important}
+:root[data-ui="gta"] .main .los-stat .los-sv{color:#fff!important}
+:root[data-ui="gta"] .main .los-stat .los-sl{color:#b9c4bd!important}
+:root[data-ui="gta"] .main .ie-dream :is(b,p){color:#eef3ef}
+:root[data-ui="gta"] .main .imp-sp.sp-prev,:root[data-ui="gta"] .main .imp-sp.sp-prev .sp-t{color:rgba(255,255,255,.9)}
+:root[data-ui="gta"] .main .fb-tab{background:rgba(20,24,22,.88)!important;border-radius:6px;padding:4px 6px!important;border:1px solid rgba(255,255,255,.12)}
