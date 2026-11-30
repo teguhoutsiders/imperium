@@ -125,3 +125,6 @@
 @keyframes spRipS{0%{transform:scale(.95);opacity:.75}100%{transform:scale(1.9);opacity:0}}
 @keyframes spBounceS{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}55%{transform:translateY(-5px)}85%{transform:translateY(0) scale(1.06,.94)}}
 @media (prefers-reduced-motion:reduce){.side-brand *,.side-brand .brand-row::before{animation:none!important}}
+/* tulisan IMPERIUM tidak boleh patah ke baris baru (huruf kini dibungkus satu per satu) */
+.side-brand .mark{white-space:nowrap;font-size:24px;letter-spacing:.12em}
+.side-brand .brand-row{flex-wrap:nowrap}

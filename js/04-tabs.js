@@ -2620,6 +2620,7 @@
   let moDrag=null;
   function renderMenuCard(){
     const host=$("menu-ord");if(!host||moDrag)return;
+    const TT=(en,id)=>(document.documentElement.lang==="id"||(window.IMP_PREFS&&IMP_PREFS.lang==="id")||(()=>{try{return JSON.parse(localStorage.getItem("imperium-prefs")||"{}").lang==="id"}catch(_){return false}})())?id:en;
     const tops=topEls();
     host.innerHTML='<ol class="mo2" data-mo-list="__top">'+tops.map((c,i)=>{
       const k=topKey(c),grp=c.matches(".ngrp"),g=grp?c.dataset.ng:"",tabs=grp?curOrder(g):[];
