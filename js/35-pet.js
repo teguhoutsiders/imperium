@@ -108,6 +108,16 @@
     lumi:{n:"Lumi",d:["Shy little ghost","Hantu kecil pemalu"],svg:'<defs>'+g("lumi","b","#f1f4ff")+blur("lumi")+'</defs><g class="pe-arm-l"><ellipse cx="22" cy="60" rx="7" ry="10" fill="'+u("lumi","b")+'" transform="rotate(40 22 60)"/></g><g class="pe-arm-r"><ellipse cx="78" cy="60" rx="7" ry="10" fill="'+u("lumi","b")+'" transform="rotate(-40 78 60)"/></g><path d="M20 50c0-22 13-38 30-38s30 16 30 38v34c-5 0-5 6-10 6s-5-6-10-6-5 6-10 6-5-6-10-6-5 6-10 6-5-6-10-6z" fill="'+u("lumi","b")+'"/><path d="M22 80c4-2 8 2 8 2s4-4 10-2" stroke="#c8d0ea" stroke-width="2" fill="none" opacity=".6"/>'+hl(36,26,9,5,-25,.7)
       +eyes2(41,59,46)+blush(53,15)+smile(53,"#2b2f4a")},
   };
+  /* efek "vinyl 3D": tiap bagian badan diberi lekuk timbul + kilau plastik lewat filter pencahayaan SVG (sekali di dokumen) */
+  (function(){if(document.getElementById("pe-defs"))return;var d=document.createElementNS("http://www.w3.org/2000/svg","svg");d.id="pe-defs";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
+    d.innerHTML='<defs><radialGradient id="pe-gloss" cx=".34" cy=".26" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".22" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+      +'<radialGradient id="pe-rim" cx=".42" cy=".38" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>'
+      +'<radialGradient id="pe-bounce" cx=".5" cy="1.05" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+    (document.body||document.documentElement).appendChild(d)})();
+  /* tiap bagian berwarna diberi 3 lapis: kilau kiri-atas, bayangan tepi (bulat), pantulan cahaya lantai di bawah */
+  function vinylize(root){if(!root)return;[].slice.call(root.querySelectorAll('ellipse,path,rect,circle')).forEach(function(el){var f=el.getAttribute("fill")||"";if(f.indexOf("url(#p")!==0||el.dataset.v)return;el.dataset.v="1";
+      var ref=el.nextSibling;["pe-rim","pe-bounce","pe-gloss"].forEach(function(id){var c=el.cloneNode(false);c.setAttribute("fill","url(#"+id+")");c.removeAttribute("filter");c.setAttribute("pointer-events","none");c.dataset.v="1";c.removeAttribute("class");el.parentNode.insertBefore(c,ref)})})}
+  window.IMP_PET_VINYL=vinylize;
   var KEYS=Object.keys(PETS);
   var SAY={hi:[["Hi boss!","Halo bos!"],["Let's go!","Ayo semangat!"],["Ready!","Siap kerja!"]],type:[["Typing fast!","Ngetiknya cepat!"],["Keep going!","Lanjutkan!"],["Nice work!","Mantap bos!"]],
     pet:[["Hehe ♥","Hehe ♥"],["That tickles!","Geli bos!"],["♥ ♥ ♥","♥ ♥ ♥"]],wake:[["I'm awake!","Aku bangun!"],["Back to work!","Ayo kerja lagi!"]],
@@ -117,7 +127,7 @@
   function pick(a){var x=a[Math.floor(Math.random()*a.length)];return T(x[0],x[1])}
   /* ---------- pilihan ---------- */
   function get(){var a=null,b=null;try{a=JSON.parse(localStorage.getItem(LS)||"null")}catch(_){}try{var c=JSON.parse(localStorage.getItem("imp-cache-v1")||"null");b=c&&c.pet}catch(_){}
-    var w=(a&&b)?((+b.t||0)>(+a.t||0)?b:a):(a||b);var o=Object.assign({p:"rubah",z:"m",m:"diam",x:null,y:null},w||{});if(o.p!=="off"&&!PETS[o.p])o.p="rubah";return o}
+    var w=(a&&b)?((+b.t||0)>(+a.t||0)?b:a):(a||b);var o=Object.assign({p:"rubah",z:"m",m:"diam",x:null,y:null},w||{});if(o.p!=="off"&&!PETS[o.p]&&!(o.p==="custom"&&o.img))o.p="rubah";return o}
   var cfg=get();
   function setCfg(o,sync){cfg=Object.assign({},cfg,o,{kind:"pet",t:Date.now()});try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}if(sync!==false&&window.IMP_DOC_SAVE)window.IMP_DOC_SAVE("pet",cfg)}
   /* ---------- tubuh ---------- */
@@ -125,13 +135,13 @@
   var SZ={s:124,m:160,l:200};
   function build(){
     if(box){box.remove();box=null}
-    if(!PETS[cfg.p])return;
-    box=document.createElement("div");box.id="imp-pet";box.className="pe pe-"+cfg.p+(cfg.m==="hidup"?" pe-live":"");box.setAttribute("role","img");box.setAttribute("aria-label",PETS[cfg.p].n);
+    var cust=cfg.p==="custom"&&cfg.img;if(!PETS[cfg.p]&&!cust)return;
+    box=document.createElement("div");box.id="imp-pet";box.className="pe pe-"+cfg.p+(cfg.m==="hidup"?" pe-live":"");box.setAttribute("role","img");box.setAttribute("aria-label",cust?T("Your character","Karakter Anda"):PETS[cfg.p].n);if(cust)box.classList.add("pe-custom");
     box.style.setProperty("--pz",(SZ[cfg.z]||96)+"px");
     box.innerHTML='<div class="pe-bub" hidden></div><div class="pe-zz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div><div class="pe-hearts" aria-hidden="true"></div>'
       +'<button type="button" class="pe-x" title="'+T("Hide pet","Sembunyikan")+'" aria-label="'+T("Hide pet","Sembunyikan")+'">×</button>'
-      +'<div class="pe-body"><svg viewBox="0 0 100 100" aria-hidden="true">'+PETS[cfg.p].svg+'</svg></div><div class="pe-shadow"></div>';
-    document.body.appendChild(box);bub=box.querySelector(".pe-bub");place();wake(true);roamStart();
+      +'<div class="pe-body">'+(cust?'<img class="pe-img" alt="" draggable="false" src="'+esc(cfg.img)+'">':'<svg viewBox="0 0 100 100" aria-hidden="true">'+PETS[cfg.p].svg+'</svg>')+'</div><div class="pe-shadow"></div>';
+    document.body.appendChild(box);vinylize(box.querySelector("svg"));bub=box.querySelector(".pe-bub");place();wake(true);roamStart();
     setTimeout(function(){say(pick(SAY.hi))},900)}
   function place(){if(!box)return;var w=box.offsetWidth||100,h=box.offsetHeight||100,mob=innerWidth<761;
     if(cfg.m==="hidup"){if(!box.style.left){box.style.right="auto";box.style.bottom="auto";box.style.left=(innerWidth-w-30)+"px";box.style.top=(innerHeight-h-(mob?100:30))+"px"}clampBox();return}
@@ -225,20 +235,42 @@
   addEventListener("resize",function(){if(cfg.m==="hidup")clampBox();else place()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)wake(true)});
   /* sinkron dari perangkat lain */
-  window.IMP_PET_SYNC=function(doc){if(!doc||(+doc.t||0)<=(+cfg.t||0))return;cfg=Object.assign({p:"rubah",z:"m",m:"diam",x:null,y:null},doc);if(cfg.p!=="off"&&!PETS[cfg.p])cfg.p="rubah";try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}build();renderCard()};
+  window.IMP_PET_SYNC=function(doc){if(!doc||(+doc.t||0)<=(+cfg.t||0))return;cfg=Object.assign({p:"rubah",z:"m",m:"diam",x:null,y:null},doc);if(cfg.p!=="off"&&!PETS[cfg.p]&&!(cfg.p==="custom"&&cfg.img))cfg.p="rubah";try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(_){}build();renderCard()};
   /* ---------- Pengaturan › Teman layar ---------- */
   function renderCard(){var g=document.getElementById("pe-grid");if(!g)return;
     g.innerHTML=KEYS.map(function(k){var on=cfg.p===k;return '<button type="button" class="pe-tile'+(on?" on":"")+'" data-pet="'+k+'" aria-pressed="'+on+'"><span class="pe-mini pe pe-'+k+'"><span class="pe-body"><svg viewBox="0 0 100 100">'+PETS[k].svg.replace(/pg-/g,"pm-")+'</svg></span></span><b>'+PETS[k].n+(on?" ✓":"")+'</b><small>'+T(PETS[k].d[0],PETS[k].d[1])+"</small></button>"}).join("")
+      +(cfg.img?'<button type="button" class="pe-tile'+(cfg.p==="custom"?" on":"")+'" data-pet="custom"><span class="pe-mini"><img src="'+esc(cfg.img)+'" alt=""></span><b>'+T("Yours","Punya Anda")+(cfg.p==="custom"?" ✓":"")+'</b><small>'+T("Uploaded character","Karakter yang diunggah")+"</small></button>":"")
+      +'<label class="pe-tile pe-up"><span class="pe-mini">＋</span><b>'+T("Upload your own","Karakter sendiri")+'</b><small>'+T("PNG/JPG; plain backgrounds are removed automatically","PNG/JPG; latar polos dihapus otomatis")+'</small><input type="file" accept="image/*" data-pe-up hidden></label>'
       +'<button type="button" class="pe-tile pe-off'+(cfg.p==="off"?" on":"")+'" data-pet="off"><span class="pe-mini">🚫</span><b>'+T("Off","Mati")+'</b><small>'+T("No pet","Tanpa teman")+"</small></button>";
+    g.querySelectorAll(".pe-mini svg").forEach(vinylize);
     var md=document.getElementById("pe-mode");if(md)md.innerHTML=[["diam",T("1 · Stay in corner","1 · Diam di pojok")],["hidup",T("2 · Alive (roams)","2 · Hidup (berkeliaran)")]].map(function(x){return '<button type="button" class="chip" data-pem="'+x[0]+'" aria-pressed="'+(cfg.m===x[0])+'">'+x[1]+"</button>"}).join("");
     var mh=document.getElementById("pe-mode-h");if(mh)mh.textContent=cfg.m==="hidup"?T("Wanders around the window, walks to where you type, cheers when you save something and reacts to your answers while studying.","Berkeliaran di jendela Imperium, mendatangi kotak yang sedang Anda ketik, bersorak saat Anda menyimpan sesuatu, dan bereaksi pada jawaban saat belajar."):T("Stays in its corner (drag to move it) and reacts from there.","Tetap di pojoknya (bisa diseret) dan bereaksi dari situ.");
     var z=document.getElementById("pe-size");if(z)z.innerHTML=[["s",T("Small","Kecil")],["m",T("Medium","Sedang")],["l",T("Large","Besar")]].map(function(x){return '<button type="button" class="chip" data-pez="'+x[0]+'" aria-pressed="'+(cfg.z===x[0])+'">'+x[1]+"</button>"}).join("")}
+  /* unggah karakter sendiri: diperkecil (maks 360px), latar polos di tepi gambar dihapus (isi banjir dari tepi), dipotong rapat */
+  function prepImg(file,cb){if(!/^image\//.test(file.type)){cb(null,T("That file is not an image.","File itu bukan gambar."));return}
+    var im=new Image();im.onload=function(){var M=480,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.max(1,Math.round(im.naturalWidth*k)),H=Math.max(1,Math.round(im.naturalHeight*k));
+      var cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");x.drawImage(im,0,0,W,H);var d=x.getImageData(0,0,W,H),p=d.data;
+      var hasA=false;for(var i=3;i<p.length;i+=16)if(p[i]<200){hasA=true;break}
+      if(!hasA){var cs=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(function(q){var o=(q[1]*W+q[0])*4;return [p[o],p[o+1],p[o+2]]});
+        var ref=cs.reduce(function(a,c){return [a[0]+c[0]/4,a[1]+c[1]/4,a[2]+c[2]/4]},[0,0,0]),uni=cs.every(function(c){return Math.abs(c[0]-ref[0])+Math.abs(c[1]-ref[1])+Math.abs(c[2]-ref[2])<60});
+        if(uni){var seen=new Uint8Array(W*H),st=[],TOL=48;for(var xx=0;xx<W;xx++){st.push(xx,(H-1)*W+xx)}for(var yy=0;yy<H;yy++){st.push(yy*W,yy*W+W-1)}
+          while(st.length){var n=st.pop();if(seen[n])continue;seen[n]=1;var o=n*4;if(Math.abs(p[o]-ref[0])+Math.abs(p[o+1]-ref[1])+Math.abs(p[o+2]-ref[2])>TOL)continue;p[o+3]=0;var px=n%W,py=(n-px)/W;
+            if(px>0)st.push(n-1);if(px<W-1)st.push(n+1);if(py>0)st.push(n-W);if(py<H-1)st.push(n+W)}
+          /* haluskan tepi: piksel di sebelah latar dibuat setengah transparan */
+          for(var n2=0;n2<W*H;n2++){if(p[n2*4+3]===0)continue;var a=n2%W,b=(n2-a)/W;if((a>0&&p[(n2-1)*4+3]===0)||(a<W-1&&p[(n2+1)*4+3]===0)||(b>0&&p[(n2-W)*4+3]===0)||(b<H-1&&p[(n2+W)*4+3]===0))p[n2*4+3]=140}
+          x.putImageData(d,0,0)}}
+      var x0=W,y0=H,x1=0,y1=0;for(var yy2=0;yy2<H;yy2++)for(var xx2=0;xx2<W;xx2++)if(p[(yy2*W+xx2)*4+3]>20){if(xx2<x0)x0=xx2;if(xx2>x1)x1=xx2;if(yy2<y0)y0=yy2;if(yy2>y1)y1=yy2}
+      if(x1<=x0||y1<=y0){x0=0;y0=0;x1=W-1;y1=H-1}var cw=x1-x0+1,ch=y1-y0+1,S=Math.max(cw,ch),o2=document.createElement("canvas");o2.width=o2.height=S;
+      o2.getContext("2d").drawImage(cv,x0,y0,cw,ch,Math.round((S-cw)/2),S-ch,cw,ch);var url=o2.toDataURL("image/webp",.88);if(url.indexOf("data:image/webp")!==0)url=o2.toDataURL("image/png");cb(url)};
+    im.onerror=function(){cb(null,T("The image could not be read.","Gambar tidak bisa dibaca."))};im.src=URL.createObjectURL(file)}
   function card(){var host=document.getElementById("tab-pengaturan");if(!host||document.getElementById("pe-card"))return;
     var c=document.createElement("div");c.className="setcard";c.id="pe-card";
     c.innerHTML='<h3 class="set-h">'+T("Screen buddy","Teman layar")+'</h3><p class="hint">'+T("A small character in the corner that blinks, follows your cursor, gets excited when you type, hops when you switch menus and naps when you are away. Click to pet it, drag to move it.","Karakter kecil di pojok layar: berkedip, matanya mengikuti kursor, ikut semangat saat Anda mengetik, melompat saat ganti menu, dan tidur kalau ditinggal. Klik untuk mengelus, seret untuk memindahkan.")+'</p>'
       +'<div class="pe-grid" id="pe-grid"></div><div class="set-row"><span class="set-lab">'+T("Mode","Mode")+'</span><div class="filters" id="pe-mode"></div><p class="hint" id="pe-mode-h"></p></div><div class="set-row"><span class="set-lab">'+T("Size","Ukuran")+'</span><div class="filters" id="pe-size"></div></div>'
       +'<div class="actions"><button type="button" class="ghost" data-pe-reset>'+T("Back to the corner","Kembalikan ke pojok")+"</button></div>";
     var anchor=document.getElementById("sp-card")||host.querySelector("#imp-iconcard")||host.querySelector("footer");host.insertBefore(c,anchor||null);renderCard();
+    c.addEventListener("change",function(e){var f=e.target.closest("[data-pe-up]");if(!f||!f.files||!f.files[0])return;var h=c.querySelector(".hint");if(h)h.dataset.o=h.dataset.o||h.textContent;
+      prepImg(f.files[0],function(url,err){if(!url){if(h)h.textContent=err;return}setCfg({p:"custom",img:url});build();renderCard();if(h&&h.dataset.o)h.textContent=h.dataset.o})});
     c.addEventListener("click",function(e){var b=e.target.closest("[data-pet]");if(b){setCfg({p:b.dataset.pet});build();renderCard();return}
       var m=e.target.closest("[data-pem]");if(m){setCfg({m:m.dataset.pem});build();renderCard();return}
       var z=e.target.closest("[data-pez]");if(z){setCfg({z:z.dataset.pez});if(box){box.style.setProperty("--pz",SZ[cfg.z]+"px");place();hop()}renderCard();return}

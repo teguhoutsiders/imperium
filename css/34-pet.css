@@ -104,3 +104,17 @@
 .pe .pe-body svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.22)) drop-shadow(0 10px 14px rgba(0,0,0,.14))!important}
 .pe .pe-tail{transform-origin:64px 78px;animation:peTail 1.4s ease-in-out infinite alternate}
 #pe-card .pe-mini .pe-shadow{display:none}
+/* lekuk timbul & kilau plastik di tiap bagian berwarna (bukan mata/garis) */
+
+/* karakter unggahan sendiri: seluruh gambar bernapas, melompat, miring, berbalik */
+.pe-custom .pe-img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.22)) drop-shadow(0 10px 14px rgba(0,0,0,.14));pointer-events:none;user-select:none}
+#imp-pet.pe-custom.pe-flip .pe-img{transform:scaleX(-1)}
+#imp-pet.pe-custom.is-type .pe-body{animation:peType .28s ease-in-out infinite}
+#imp-pet.pe-custom.is-pet .pe-img{filter:drop-shadow(0 0 10px rgba(255,140,170,.7)) drop-shadow(0 3px 3px rgba(0,0,0,.22))}
+#imp-pet.pe-custom.is-sleep .pe-img{filter:grayscale(.25) brightness(.85) drop-shadow(0 3px 3px rgba(0,0,0,.22))}
+#imp-pet.pe-custom.is-sad .pe-body{animation:peSad 1.4s ease-in-out}
+#imp-pet.pe-custom:not(.is-type):not(.is-hop):not(.is-walk):not(.is-sleep) .pe-body{animation:peBreath 3.2s ease-in-out infinite,peSway2 5s ease-in-out infinite}
+@keyframes peSway2{0%,100%{rotate:0deg}50%{rotate:2.5deg}}
+#pe-card .pe-mini img{width:64px;height:64px;object-fit:contain}
+#pe-card .pe-up{cursor:pointer;border-style:dashed}
+#pe-card .pe-up .pe-mini{font-size:30px;color:var(--accent)}
