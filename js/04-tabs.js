@@ -1487,7 +1487,11 @@
     const txM=fs.filter(f=>isTx(f)&&(f.date||"").slice(0,7)===ym);
     const inM=txM.filter(f=>txDir(f)==="in").reduce((s,f)=>s+(+f.amount||0),0),outM=txM.filter(f=>txDir(f)==="out").reduce((s,f)=>s+(+f.amount||0),0);
     const unpaid=liabs.filter(l=>{const st=liabStats(l);return (st.rest>0||l.ltype==="recurring")&&!st.ps.some(p=>(p.date||"").slice(0,7)===ym)});
-    let fb='<div class="kpis">'+kpi("Net worth",'<span class="'+(net<0?'neg':'')+'">'+(net<0?"−":"")+rp(Math.abs(net))+'</span>')+kpi("Remaining liabilities",'<span class="'+(L>0?"neg":"")+'">'+(L>0?"−":"")+rp(L)+'</span>')+kpi("In this month",'<span class="pos">+'+rp(inM)+'</span>')+kpi("Out this month",'<span class="neg">−'+rp(outM)+'</span>')+'</div>';
+    let fb='<div class="kpis">'+kpi("Net worth",'<span class="'+(net<0?'neg':'')+'">'+(net<0?"−":"")+rp(Math.abs(net))+'</span>')+kpi("Remaining liabilities",'<span class="'+(L>0?"neg":"")+'">'+(L>0?"−":"")+rp(L)+'</span>')+(()=>{/* Ringkasan › Keuangan: maks 2 account pilihan (bintang di menu Account) */
+      const pick=byKind("acct").filter(a=>a.ov).sort((a,b)=>(a.created||0)-(b.created||0)).slice(0,2);
+      if(!pick.length)return kpi("Account",'<a class="ov-acct-pick" href="#akun">'+TT("Choose in Account ☆","Pilih di Account ☆")+'</a>');
+      return pick.map(a=>{const b=acctBal(a,fs);return kpi(acctType(a.atype)[2]+" "+esc(a.name),'<span class="'+(b<0?'neg':'')+'">'+signRp(b)+'</span>')}).join("");
+    })()+'</div>';
     if(unpaid.length){
       fb+='<div><p class="ov-sub">Installments not paid this month</p>'+unpaid.map(l=>{
         const late=l.dueDay&&day>l.dueDay;
@@ -2079,7 +2083,11 @@
     if(keep&&ds.some(d=>d.id===keep))$("acct-dream").value=keep}
   $("acct-type").addEventListener("change",acctDreamUi);
   $("f-acct").addEventListener("reset",()=>setTimeout(acctDreamUi,0));
-  $("acct-list").addEventListener("click",e=>{
+  $("acct-list").addEventListener("click",async e=>{
+    const ov=e.target.closest("button[data-acct-ov]");
+    if(ov){const a=items.find(i=>i.id===ov.dataset.acctOv);if(!a)return;
+      if(!a.ov&&byKind("acct").filter(x=>x.ov).length>=2){notice(TT("Overview shows at most 2 accounts. Remove the star from one first.","Ringkasan maksimal 2 account. Lepas bintang salah satu dulu."));return}
+      notice("");await patch(a.id,{ov:!a.ov});return}
     const v=e.target.closest("button[data-acct-rec]");
     if(v){recAcct=v.dataset.acctRec;recType="all";recMonth="";location.hash="record";renderRecords();return}
     const b=e.target.closest("button[data-edit]");if(!b)return;
@@ -2114,7 +2122,7 @@
       const b=acctBal(a,fs),t=acctType(a.atype);
       let mi=0,mo=0;
       fs.forEach(f=>{if(!isTx(f)||f.acct!==a.id||(f.date||"").slice(0,7)!==ym)return;if(txDir(f)==="in")mi+=+f.amount||0;else mo+=+f.amount||0});
-      return '<li><span class="acct-ic" aria-hidden="true">'+t[2]+'</span><div class="grow"><div class="ttl">'+esc(a.name)+'</div><div class="meta"><span>'+t[1]+'</span>'+(a.atype==="savings"&&a.dream&&items.find(i=>i.id===a.dream)?'<span>🎯 '+esc(items.find(i=>i.id===a.dream).title)+'</span>':'')+(a.note?'<span>'+esc(a.note)+'</span>':'')+'<span class="mono">+'+rp(mi)+' · −'+rp(mo)+' '+TT("this month","bulan ini")+'</span></div></div><span class="amt'+(b<0?' neg':'')+'">'+signRp(b)+'</span><div class="row-actions"><button class="ghost" data-acct-rec="'+esc(a.id)+'">View records</button><button class="ghost" data-edit="'+esc(a.id)+'">Edit</button><button class="ghost danger" data-del="'+esc(a.id)+'">Delete</button></div></li>';
+      return '<li><span class="acct-ic" aria-hidden="true">'+t[2]+'</span><div class="grow"><div class="ttl">'+esc(a.name)+'</div><div class="meta"><span>'+t[1]+'</span>'+(a.atype==="savings"&&a.dream&&items.find(i=>i.id===a.dream)?'<span>🎯 '+esc(items.find(i=>i.id===a.dream).title)+'</span>':'')+(a.note?'<span>'+esc(a.note)+'</span>':'')+'<span class="mono">+'+rp(mi)+' · −'+rp(mo)+' '+TT("this month","bulan ini")+'</span></div></div><span class="amt'+(b<0?' neg':'')+'">'+signRp(b)+'</span><div class="row-actions"><button class="ghost acct-ov'+(a.ov?' on':'')+'" data-acct-ov="'+esc(a.id)+'" aria-pressed="'+(!!a.ov)+'" title="'+TT("Show on Overview (max 2)","Tampilkan di Ringkasan (maks 2)")+'">'+(a.ov?'★':'☆')+' '+TT("Overview","Ringkasan")+'</button><button class="ghost" data-acct-rec="'+esc(a.id)+'">View records</button><button class="ghost" data-edit="'+esc(a.id)+'">Edit</button><button class="ghost danger" data-del="'+esc(a.id)+'">Delete</button></div></li>';
     }).join("")+'</ul></div>';
   }
 

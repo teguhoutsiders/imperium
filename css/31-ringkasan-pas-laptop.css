@@ -81,3 +81,7 @@
 #tab-overview .ovl-list.ovl-sorting,#tab-overview .ovl-list.ovl-sorting *{cursor:grabbing!important}
 #tab-overview .ovl-list li.ovl-drag{position:relative;z-index:3;transform:scale(1.02);box-shadow:0 10px 26px rgba(0,0,0,.35);outline:2px solid var(--accent);border-radius:14px;transition:none}
 #tab-overview .ovl-list li.ovl-drag a{pointer-events:none}
+
+/* ---------- Account pilihan di Ringkasan ---------- */
+#acct-list .acct-ov.on{color:var(--warn);font-weight:600}
+#tab-overview .ov-acct-pick{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
