@@ -21,6 +21,7 @@
     el.addEventListener("click",close);setTimeout(close,2800)}
   /* logo & tulisan IMPERIUM di sidebar ikut bergerak sesuai gaya loading (atribut data-sp di <html>) */
   function brand(s){document.documentElement.setAttribute("data-sp",s);
+    document.querySelectorAll(".side-brand .side-logo").forEach(function(im){if(im.parentNode.classList.contains("slw"))return;var w=document.createElement("span");w.className="slw";im.parentNode.insertBefore(w,im);w.appendChild(im)});
     document.querySelectorAll(".side-brand .mark").forEach(function(m){if(m.dataset.split)return;m.dataset.split="1";var i=0,out="";
       [].forEach.call(m.childNodes,function(n){if(n.nodeType===3)out+=n.textContent.split("").map(function(ch){return '<span class="mk" style="--i:'+(i++)+'">'+esc(ch)+"</span>"}).join("");
         else if(n.nodeType===1)out+='<span class="mk mk-a" style="--i:'+(i++)+'">'+esc(n.textContent)+"</span>"});m.innerHTML=out})}
