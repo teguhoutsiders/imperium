@@ -21,7 +21,11 @@
     el.addEventListener("click",close);setTimeout(close,2800)}
   /* logo & tulisan IMPERIUM di sidebar ikut bergerak sesuai gaya loading (atribut data-sp di <html>) */
   function brand(s){document.documentElement.setAttribute("data-sp",s);
-    document.querySelectorAll(".side-brand .side-logo").forEach(function(im){if(im.parentNode.classList.contains("slw"))return;var w=document.createElement("span");w.className="slw";im.parentNode.insertBefore(w,im);w.appendChild(im)});
+    /* logo sidebar memakai markup layar loading yang diperkecil, jadi efeknya identik dengan pratinjau */
+    document.querySelectorAll(".side-brand .side-logo").forEach(function(im){var mini=im.closest(".sp-mini");
+      if(!mini){mini=document.createElement("span");mini.className="imp-sp sp-mini";mini.innerHTML='<span class="sp-l"><span class="sp-fx"><i></i><i></i><i></i></span></span>';
+        var old=im.parentNode.classList.contains("slw")?im.parentNode:im;old.parentNode.insertBefore(mini,old);mini.querySelector(".sp-l").appendChild(im);if(old!==im)old.remove()}
+      mini.setAttribute("data-sp",s);var ac=acc();if(ac)mini.style.setProperty("--spl-acc",ac);mini.style.setProperty("--spk",".35")});
     document.querySelectorAll(".side-brand .mark").forEach(function(m){if(m.dataset.split)return;m.dataset.split="1";var i=0,out="";
       [].forEach.call(m.childNodes,function(n){if(n.nodeType===3)out+=n.textContent.split("").map(function(ch){return '<span class="mk" style="--i:'+(i++)+'">'+esc(ch)+"</span>"}).join("");
         else if(n.nodeType===1)out+='<span class="mk mk-a" style="--i:'+(i++)+'">'+esc(n.textContent)+"</span>"});m.innerHTML=out})}
@@ -38,5 +42,5 @@
   addEventListener("imp-lang",function(){var c=document.getElementById("sp-card");if(c){c.remove();build()}});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
   /* perubahan dari perangkat lain ikut diperbarui */
-  setInterval(function(){if((location.hash||"")==="#pengaturan"){var g=document.getElementById("sp-grid"),on=g&&g.querySelector(".sp-tile.on");if(on&&on.dataset.spst!==cur())render()}if(document.documentElement.getAttribute("data-sp")!==cur())brand(cur())},5000);
+  setInterval(function(){if((location.hash||"")==="#pengaturan"){var g=document.getElementById("sp-grid"),on=g&&g.querySelector(".sp-tile.on");if(on&&on.dataset.spst!==cur())render()}brand(cur())},4000);
 })();
