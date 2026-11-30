@@ -161,3 +161,16 @@
 :root[data-ui="gta"] .main .ie-dream :is(b,p){color:#eef3ef}
 :root[data-ui="gta"] .main .imp-sp.sp-prev,:root[data-ui="gta"] .main .imp-sp.sp-prev .sp-t{color:rgba(255,255,255,.9)}
 :root[data-ui="gta"] .main .fb-tab{background:rgba(20,24,22,.88)!important;border-radius:6px;padding:4px 6px!important;border:1px solid rgba(255,255,255,.12)}
+/* wadah grup gelap butuh ruang dalam: judul & total tidak menempel ke tepi, daftar di dalamnya rapi */
+:root[data-ui="gta"] .main :is(.group,section.group){padding:12px 14px 10px!important;margin-bottom:14px}
+:root[data-ui="gta"] .main .group>:is(h4,.ag-h){margin:0 0 8px!important;padding:0 2px}
+:root[data-ui="gta"] .main .group>.ag-bar{margin:0 0 10px!important}
+:root[data-ui="gta"] .main .group>ul.list{margin:0!important;box-shadow:none!important;background:rgba(255,255,255,.03)!important}
+:root[data-ui="gta"] .main .group>.ag-foot{margin:8px 0 0!important;padding:0}
+:root[data-ui="gta"] .main .group .list>li{padding-inline:14px}
+/* tombol "ghost" yang berdiri di atas langit (Sebelumnya/Bulan ini/Berikutnya, Bulan berikutnya, Simulasikan, dll):
+   beri pelat gelap supaya terbaca; di dalam baris/kartu tetap polos */
+:root[data-ui="gta"] .main button.ghost{background:rgba(20,24,22,.86)!important;color:#eef3ef!important;border:1px solid rgba(255,255,255,.12)!important}
+:root[data-ui="gta"] .main :is(.row-actions,.ag-foot,.card-foot,.list,.ovc,.setcard,form.entry,.liab,.proj,.ptbl-wrap,.mo2-it,.ml-ed) button.ghost{background:transparent!important;border-color:transparent!important}
+:root[data-ui="gta"] .main :is(.bg-catlink,.bg-catback a,a.los-btn){color:#0b5e33!important;font-weight:700;text-shadow:none!important}
+:root[data-ui="gta"] .main :is(.filters,.rec-nav,.bg-nav)>button:not([aria-pressed="true"]):not(.on){background:rgba(20,24,22,.86)!important;color:#eef3ef!important}
