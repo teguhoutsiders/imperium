@@ -130,15 +130,20 @@
 .ml-ed .ml-i.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent)}
 .ml-ed .ml-act{display:flex;justify-content:flex-end;gap:8px}
 
-/* ---------- HP: aksi baris dilipat di balik "⋯" (js/37) ---------- */
+/* ---------- HP: aksi baris dilipat di balik "⋯" (js/37) — dibuka sebagai menu kecil melayang ---------- */
 .ra-tg{display:none}
 @media (max-width:760px){
-  .ra-host{flex-wrap:wrap;row-gap:6px}
-  .ra-tg{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:700 18px/1 system-ui,sans-serif;cursor:pointer;padding:0;margin-left:6px}
+  .ra-host{position:relative}
+  .ra-tg{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:700 18px/1 system-ui,sans-serif;cursor:pointer;padding:0;margin-left:6px;align-self:center}
   .ra-host.ra-open>.ra-tg{background:var(--accent);color:#fff;border-color:var(--accent)}
   .ra-host:not(.ra-open)>.row-actions,.ra-host:not(.ra-open)>.inv-px{display:none!important}
-  .ra-host.ra-open>.row-actions{display:flex!important;flex-basis:100%;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding-top:4px;border-top:1px dashed var(--line);margin:0}
-  .ra-host.ra-open>.inv-px{order:9}
+  .ra-host.ra-open{z-index:5}
+  :is(ul,ol,.group,.list,.fin-cols):has(.ra-open){overflow:visible!important}
+  .ra-host.ra-open>.row-actions{display:flex!important;flex-direction:column;align-items:stretch;gap:2px;position:absolute;z-index:70;min-width:170px;max-width:calc(100% - 12px);margin:0;padding:6px;
+    border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.45);animation:raIn .16s ease-out}
+  .ra-host.ra-open>.row-actions>button{justify-content:flex-start;text-align:left;width:100%;padding:10px 12px;border-radius:8px;white-space:nowrap}
+  .ra-host.ra-open>.row-actions>button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+  @keyframes raIn{from{opacity:0;transform:translateY(-4px) scale(.97)}}
   /* tombol di bawah pertanyaan latihan tidak tertutup menu bawah */
   #be-root button,#ie-root button{scroll-margin-bottom:calc(var(--navh,84px) + 24px)}
 }

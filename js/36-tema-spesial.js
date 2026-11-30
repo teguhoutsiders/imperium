@@ -32,3 +32,16 @@
   addEventListener("hashchange",function(){if((location.hash||"")==="#pengaturan")build()});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 })();
+/* Tema Los Santos: tab menu aktif di sidebar diberi warna langit yang tepat di ketinggiannya (warna padat),
+   supaya menyatu mulus dengan lembar isi tanpa belang/degradasi. */
+(function(){
+  var ST=[[0,[143,183,169]],[.22,[169,200,182]],[.46,[198,216,189]],[.70,[226,226,192]],[.88,[241,227,182]],[1,[233,207,156]]];
+  function at(f){f=Math.max(0,Math.min(1,f));for(var i=1;i<ST.length;i++)if(f<=ST[i][0]){var a=ST[i-1],b=ST[i],k=(f-a[0])/(b[0]-a[0]||1);return "rgb("+a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*k)}).join(",")+")"}return "rgb(233,207,156)"}
+  function tint(){if(document.documentElement.getAttribute("data-ui")!=="gta")return;var a=document.querySelector('.side .nav a[aria-current="page"]');if(!a)return;
+    var r=a.getBoundingClientRect();document.documentElement.style.setProperty("--gta-tab",at((r.top+r.height/2)/innerHeight))}
+  var q=0;function soon(){cancelAnimationFrame(q);q=requestAnimationFrame(tint)}
+  addEventListener("hashchange",function(){setTimeout(tint,30);setTimeout(tint,400)});addEventListener("resize",soon);
+  document.addEventListener("scroll",soon,true);document.addEventListener("click",function(){setTimeout(tint,60)},true);
+  new MutationObserver(function(){setTimeout(tint,30)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-ui"]});
+  setInterval(tint,1500);setTimeout(tint,300);
+})();

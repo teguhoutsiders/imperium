@@ -16,8 +16,17 @@
   }
   document.addEventListener("click",function(e){var t=e.target.closest(".ra-tg");if(t){e.preventDefault();e.stopPropagation();var h=t.parentNode,open=!h.classList.contains("ra-open");
       document.querySelectorAll(".ra-host.ra-open").forEach(function(x){if(x!==h){x.classList.remove("ra-open");var b=x.querySelector(".ra-tg");if(b)b.setAttribute("aria-expanded","false")}});
-      h.classList.toggle("ra-open",open);t.setAttribute("aria-expanded",String(open));return}
+      h.classList.toggle("ra-open",open);t.setAttribute("aria-expanded",String(open));
+      /* menu kecil muncul tepat di bawah tombol ⋯, rata kanan dengan tombolnya; baris lain tidak bergeser */
+      var ra=h.querySelector(":scope>.row-actions");if(open&&ra){var px=h.querySelector(":scope>.inv-px");if(px&&!ra.contains(px))ra.insertBefore(px,ra.firstChild);
+        var r=t.getBoundingClientRect(),nav=document.getElementById("mnav"),limit=nav?nav.getBoundingClientRect().top-8:innerHeight-8;
+        /* posisi relatif terhadap baris (tidak "fixed", karena kartu berefek kaca membuat fixed ikut bergeser) */
+        var hr=h.getBoundingClientRect();ra.style.right=Math.max(6,hr.right-r.right)+"px";ra.style.top=(r.bottom-hr.top+6)+"px";
+        var hh=ra.offsetHeight;if(r.bottom+6+hh>limit)ra.style.top=(r.top-hr.top-hh-6)+"px"}
+      return}
     if(!e.target.closest(".ra-host"))document.querySelectorAll(".ra-host.ra-open").forEach(function(x){x.classList.remove("ra-open")})},true);
+  /* menu kecil ditutup saat halaman digulir (posisinya menempel layar) */
+  addEventListener("scroll",function(){document.querySelectorAll(".ra-host.ra-open").forEach(function(x){x.classList.remove("ra-open");var b=x.querySelector(".ra-tg");if(b)b.setAttribute("aria-expanded","false")})},true);
   var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;prep()})}).observe(document.body,{childList:true,subtree:true});
   MQ.addEventListener("change",function(){prep()});
   prep();

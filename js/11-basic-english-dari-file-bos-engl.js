@@ -298,7 +298,7 @@
       var jml = (window.BANK_SOAL || []).length, st = null;
       function awal() {
         var LV = [["dasar", "Dasar"], ["menengah", "Menengah"], ["lanjut", "Lanjut & IELTS"]], pilih = latihLv || ""; latihLv = "";
-        isi.innerHTML = '<div class="met">Bank soal: <b>' + jml + '</b> soal (' + LV.map(function (l) { return l[1] + " " + bankLevel(l[0]).length; }).join(" · ") + '). Soal yang belum pernah keluar didahulukan, jadi tiap latihan dapat stok baru. Jawab, langsung dapat koreksi.</div>' +
+        isi.innerHTML = 
           '<div class="kepala"><select data-lv class="fb-b"><option value="">Campur semua tingkat (' + jml + ')</option>' + LV.map(function (l) { return '<option value="' + l[0] + '"' + (pilih === l[0] ? " selected" : "") + ">" + l[1] + " (" + bankLevel(l[0]).length + " soal)</option>"; }).join("") + '</select>' +
           '<select data-n class="fb-b"><option value="10">10 soal</option><option value="20">20 soal</option><option value="30">30 soal</option><option value="50">50 soal</option><option value="0">Semua</option></select>' +
           '<button type="button" class="fb-b" data-mulai>Mulai latihan acak</button></div><div class="met" data-sisa></div>';
