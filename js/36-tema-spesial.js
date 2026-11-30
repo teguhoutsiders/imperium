@@ -9,7 +9,7 @@
   function on(){return document.documentElement.getAttribute("data-ui")==="gta"}
   function apply(){var p=prefs();
     if(!on()){try{localStorage.setItem(BK,JSON.stringify({ui:p.ui,bgCol:p.bgCol,accent:p.accent,pat:p.pat,patStr:p.patStr,patCol:p.patCol,grad:p.grad}))}catch(_){}}
-    if(window.IMP_SET_PREFS)window.IMP_SET_PREFS({ui:"gta",bgCol:"#1a0f2a",accent:"uang",pat:"palms",patStr:1,patCol:"",grad:2});
+    if(window.IMP_SET_PREFS)window.IMP_SET_PREFS({ui:"gta",bgCol:"#1c2421",accent:"uang",pat:"palms",patStr:1,patCol:"#3c4a33",grad:2});
     var sp=document.querySelector('[data-spst="imperial"]');if(sp&&!sp.classList.contains("on"))sp.click()}
   function restore(){var b=null;try{b=JSON.parse(localStorage.getItem(BK)||"null")}catch(_){}
     b=b||{ui:"flat",bgCol:"",accent:"biru",pat:"none",patStr:2,patCol:""};
@@ -23,7 +23,7 @@
     var c=document.createElement("div");c.className="setcard";c.id="th-card";
     c.innerHTML='<h3 class="set-h">'+T("Special theme","Tema spesial")+'</h3><p class="hint">'+T("One click sets the whole look: display style, background, accent, pattern and loading animation. Your current look is remembered so you can switch back.","Sekali klik memasang tampilan lengkap: gaya tampilan, latar, aksen, motif, dan animasi loading. Tampilan Anda sekarang diingat, jadi bisa dikembalikan.")+'</p>'
       +'<button type="button" class="th-tile" data-th="gta"><span class="th-prev"><span class="th-sun"></span><span class="th-name">LOS SANTOS</span><span class="th-money">$ 358.450.000</span></span>'
-      +'<span class="th-cap"><b>Los Santos</b> · '+T("GTA V style: sunset sky, palm trees & city skyline, black HUD cards, bold mission-screen titles, money-green numbers.","ala GTA V: langit senja, pohon palem & siluet kota, kartu HUD hitam, judul tebal ala layar misi, angka hijau uang.")+"</span></button>"
+      +'<span class="th-cap"><b>Los Santos</b> · '+T("GTA V style: hazy daylight sky, palm trees & city skyline, black HUD cards, bold mission-screen titles, money-green numbers.","ala GTA V: langit siang berkabut hijau-krem, pohon palem & siluet kota, kartu HUD hitam, judul tebal ala layar misi, angka hijau uang.")+"</span></button>"
       +'<div class="actions th-act"></div>';
     var first=host.querySelector(".setcard:not(.info-mob)");host.insertBefore(c,first&&first.nextSibling||null);render();
     c.addEventListener("click",function(e){var b=e.target.closest("[data-th]");if(!b)return;if(b.dataset.th==="gta"){if(!on())apply()}else restore();setTimeout(render,700)})}
