@@ -82,3 +82,12 @@
 #pe-card .pe-tile b{font-size:13px}
 #pe-card .pe-tile small{font-size:11.5px;color:var(--muted);line-height:1.3}
 @media (max-width:560px){#pe-card .pe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* mode hidup: berjalan (badan bergoyang), sedih kalau jawaban salah */
+#imp-pet.is-walk .pe-body{animation:peWalk .42s ease-in-out infinite}
+#imp-pet.is-walk .pe-shadow{animation:peShadow .42s ease-in-out infinite}
+#imp-pet.is-sad .pe-body{animation:peSad 1.4s ease-in-out}
+#imp-pet.is-sad .pe-mouth{transform:scaleY(-1);transform-box:fill-box;transform-origin:center}
+#imp-pet.pe-live .pe-bub{right:auto;left:50%;transform:translateX(-50%);border-radius:12px}
+#imp-pet.pe-live.pe-flip .pe-bub{transform:translateX(-50%)}
+@keyframes peWalk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes peSad{0%,100%{transform:translateY(0) scale(1,1)}30%,70%{transform:translateY(4px) scale(1.04,.94) rotate(-3deg)}}
