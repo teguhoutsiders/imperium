@@ -120,7 +120,12 @@
     function simpanPg() { try { localStorage.setItem(KP, JSON.stringify(pg)); } catch (x) {} }
     /* tier belajar ala game (Teguh 2026-11-18 "biar saya semakin semangat"): XP dari topik dipahami, soal dikerjakan (effort), jawaban benar,
        latihan selesai, latihan sempurna, hari aktif, dan Cek Level; tiap tier dibagi III-II-I seperti ranked game */
-    var S = pg._st = Object.assign({ soal: 0, benar: 0, sesi: 0, sempurna: 0, tes: 0, tesTerbaik: 0, hari: [] }, pg._st || {});
+    var S = pg._st = Object.assign({ soal: 0, benar: 0, sesi: 0, sempurna: 0, tes: 0, tesTerbaik: 0, hari: [], rutin: [], frasa: 0, frHari: "", frK: [], lt: [] }, pg._st || {});
+    /* semua aktivitas Basic English masuk XP (Teguh 2026-12-01): rutinitas Cara Belajar, kalimat Percakapan yang dilatih,
+       jawaban Latihan per topik yang dicek, dan tiap kali "Selesai belajar lagi" pada topik */
+    function totUlang() { var u = pg._ul || {}; return Object.keys(u).reduce(function (s, k) { return s + (+u[k].n || 0); }, 0); }
+    function catatFrasa(key) { var h = hariIni(); if (S.frHari !== h) { S.frHari = h; S.frK = []; } if (S.frK.indexOf(key) >= 0) return; S.frK.push(key); catat(function (s) { s.frasa++; }); }
+    function catatLt(key) { if (S.lt.indexOf(key) >= 0) return; S.lt.push(key); if (S.lt.length > 3000) S.lt = S.lt.slice(-3000); catat(function () {}); }
     function tglDari(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     function aktif() { var h = hariIni(); if (S.hari.indexOf(h) < 0) S.hari.push(h); if (S.hari.length > 500) S.hari = S.hari.slice(-500); }
     function catat(f) { f(S); aktif(); simpanPg(); }
@@ -128,7 +133,7 @@
     function terpanjang() { var a = S.hari.slice().sort(), m = 0, n = 0, sb = null; a.forEach(function (h) { var d = new Date(h + "T00:00:00"); n = sb && (d - sb) / 864e5 === 1 ? n + 1 : 1; if (n > m) m = n; sb = d; }); return m; }
     var semuaTopik = [].concat.apply([], B.level.map(function (l) { return l.topik; }));
     function hitungXP() { var paham = semuaTopik.filter(function (t) { return pg[t.id]; }).length;
-      var rinci = [["📘", "Topik dipahami", paham, 60], ["✍️", "Soal dikerjakan (effort)", S.soal, 2], ["✅", "Jawaban benar", S.benar, 8], ["🏁", "Latihan selesai", S.sesi, 20], ["💯", "Latihan sempurna", S.sempurna, 40], ["📅", "Hari aktif belajar", S.hari.length, 15], ["🧭", "Tes Level selesai", S.tes, 25]];
+      var rinci = [["📘", "Topik dipahami", paham, 60], ["✍️", "Soal dikerjakan (effort)", S.soal, 2], ["✅", "Jawaban benar", S.benar, 8], ["🏁", "Latihan selesai", S.sesi, 20], ["💯", "Latihan sempurna", S.sempurna, 40], ["📅", "Hari aktif belajar", S.hari.length, 15], ["🧭", "Tes Level selesai", S.tes, 25], ["🗓️", "Rutinitas Cara Belajar selesai", S.rutin.length, 25], ["🔁", "Topik dipelajari ulang", totUlang(), 10], ["🗣️", "Kalimat Percakapan dilatih", S.frasa, 2], ["🔎", "Latihan topik dicek", S.lt.length, 3]];
       return { paham: paham, rinci: rinci, xp: rinci.reduce(function (s, r) { return s + r[2] * r[3]; }, 0) }; }
     var TIER = [["Iron", 0, "#8a8f98", "🪨"], ["Bronze", 300, "#cd7f32", "🥉"], ["Silver", 900, "#c0c8d4", "🥈"], ["Gold", 1800, "#ffcc33", "🥇"], ["Platinum", 3200, "#4fd1c5", "💠"],
       ["Emerald", 5000, "#2ecc71", "💚"], ["Diamond", 7500, "#7ab8ff", "💎"], ["Master", 11000, "#b07aff", "👑"], ["Grandmaster", 15000, "#ff6b6b", "🔥"], ["Legend", 20000, "#ffd23f", "🌟"]], DIV = ["III", "II", "I"];
@@ -141,8 +146,8 @@
       var LC = [["👣", "Langkah pertama", "Jawab 1 soal", S.soal >= 1], ["📚", "Rajin", "100 soal dikerjakan", S.soal >= 100], ["🏋️", "Pejuang", "500 soal dikerjakan", S.soal >= 500],
         ["🎯", "Penembak jitu", "Akurasi 85%+ (min. 50 soal)", S.soal >= 50 && ak >= 85], ["💯", "Sempurna", "Latihan 10+ soal benar semua", S.sempurna >= 1], ["🔥", "Konsisten", "Belajar 7 hari beruntun", terpanjang() >= 7],
         ["🗓️", "Disiplin", "30 hari aktif belajar", S.hari.length >= 30], ["🧠", "Fondasi kuat", "Semua topik " + lv0.nama + " dipahami", lv0.topik.every(function (t) { return pg[t.id]; })],
-        ["🎓", "Tuntas", "Semua topik dipahami", h.paham === semuaTopik.length], ["🧭", "Kenal diri", "Tes Level 1 kali", S.tes >= 1]];
-      var misi = h.paham < semuaTopik.length ? "Pahami 1 topik lagi lalu centang \"Sudah paham\" (+60 XP)" : "Kerjakan latihan 20 soal (+40 XP effort, +8 XP tiap jawaban benar)";
+        ["🎓", "Tuntas", "Semua topik dipahami", h.paham === semuaTopik.length], ["🧭", "Kenal diri", "Tes Level 1 kali", S.tes >= 1], ["☀️", "Rutin", "Rutinitas 30 menit 7 kali", S.rutin.length >= 7], ["🗣️", "Lancar bicara", "100 kalimat Percakapan dilatih", S.frasa >= 100], ["🔁", "Pengulang", "Topik dipelajari ulang 20 kali", totUlang() >= 20]];
+      var misi = S.rutin.indexOf(hariIni()) < 0 ? "Selesaikan rutinitas 30 menit di Cara Belajar lalu tandai selesai (+25 XP)" : h.paham < semuaTopik.length ? "Pahami 1 topik lagi lalu centang \"Sudah paham\" (+60 XP)" : "Kerjakan latihan 20 soal (+40 XP effort, +8 XP tiap jawaban benar)";
       isi.innerHTML = '<div class="kartu" style="--tw:' + r.t[2] + '"><div class="be-tier"><div class="be-emb">' + r.t[3] + '</div><div class="tumbuh"><div class="met">Tier kamu sekarang</div><div class="be-tn">' + r.nama + '</div>' +
           '<div class="be-xp">' + h.xp.toLocaleString("id-ID") + " XP" + (r.lanjut ? " · " + r.sisa + " XP lagi ke <b>" + r.lanjut + "</b>" : " · tier tertinggi!") + '</div><div class="bar" style="margin-top:6px;height:9px"><i style="width:' + r.pct + "%;background:" + r.t[2] + '"></i></div></div></div>' +
           '<div class="met">🎯 Misi berikutnya: ' + misi + ".</div></div>" +
@@ -223,11 +228,12 @@
             (atur.length ? bagian(++no, "Aturan penting", "<ul>" + atur.map(aturanHtml).join("") + "</ul>") : "") +
             (t.salah ? bagian(++no, "Kesalahan umum", "<ul>" + t.salah.map(function (s) { return '<li class="fb-i"><div class="tumbuh"><div class="met">✗ ' + esc(s[0]) + '</div><div class="jdl">✓ ' + esc(s[1]) + '</div><div class="met">' + esc(s[2] || "") + "</div></div></li>"; }).join("") + "</ul>") : "") +
             (t.tips ? bagian(++no, "Tips ingat", "<ul>" + t.tips.map(function (a) { return '<li class="met" style="color:#ffd98a">💡 ' + esc(a) + "</li>"; }).join("") + "</ul>") : "") +
-            (t.latihan ? bagian(++no, "Latihan", "<ul>" + t.latihan.map(function (q) { return '<li class="fb-i"><div class="tumbuh"><div>' + esc(q[0]) + '</div><details><summary>Lihat jawaban</summary><b>' + esc(q[1]) + "</b></details></div></li>"; }).join("") + "</ul>") : "") +
+            (t.latihan ? bagian(++no, "Latihan", "<ul>" + t.latihan.map(function (q) { return '<li class="fb-i"><div class="tumbuh"><div>' + esc(q[0]) + '</div><details data-lt="' + t.id + ":" + q[0].length + ":" + esc(q[0].slice(0, 24)) + '"' + '><summary>Lihat jawaban</summary><b>' + esc(q[1]) + "</b></details></div></li>"; }).join("") + "</ul>") : "") +
             ulangHtml(t.id) +
             '<label class="met" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-p' + (pg[t.id] ? " checked" : "") + ' style="width:auto"> Sudah paham</label></details>'; }).join("");
       satuTerbuka(isi);
       var bl = isi.querySelector("[data-latih]"); if (bl) bl.addEventListener("click", function () { latihLv = bl.dataset.latih; var fb = isi.closest(".fb"), tb = fb && fb.querySelector('.fb-tab button[data-t="latihan"]'); if (tb) { tb.click(); tb.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
+      isi.querySelectorAll("details[data-lt]").forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) catatLt(d.dataset.lt); }); });
       isi.querySelectorAll("details.kartu").forEach(function (d) { d.addEventListener("toggle", function () { bukaBasic[d.dataset.id] = d.open; });
         d.querySelector("[data-p]").addEventListener("change", function () { pg[d.dataset.id] = this.checked; aktif(); simpanPg(); lihatTingkat(lv)(isi); });
         var ub = d.querySelector(".be-ul"); if (ub) ub.addEventListener("click", function (e) { var b = e.target.closest("[data-ul]"); if (!b) return; e.preventDefault();
@@ -244,15 +250,18 @@
     /* Cara Belajar + Percakapan Siap Pakai (english-cepat.js, 2026-11-22: "butuh cepat paham dan lekas fasih") */
     var EC = window.ENGLISH_CEPAT || { metode: [], frasa: [], rencana12: [] };
     function lihatRencana(isi) { isi.classList.add("be-rencana");
+      var sdh = S.rutin.indexOf(hariIni()) >= 0;
       isi.innerHTML = '<div class="be-kotak">Tujuan: bicara lancar untuk kerja dan interview secepat mungkin. Ikuti rutinitas 30 menit di bawah setiap hari.</div>' +
+        '<div class="be-latih"><span>🗓️ Rutinitas hari ini: <b>' + (sdh ? "selesai ✓" : "belum") + '</b> · total ' + S.rutin.length + ' hari (+25 XP per hari)</span><button type="button" class="fb-b" data-rutin' + (sdh ? " disabled" : "") + '>' + (sdh ? "Sudah dicatat" : "Tandai rutinitas selesai") + '</button></div>' +
         EC.metode.map(function (m, i) { return '<details class="kartu"' + (i < 1 ? " open" : "") + "><summary><b>" + (i + 1) + ". " + esc(m.judul) + '</b></summary><div class="be-at">' + esc(m.isi) + "</div><ul>" + m.poin.map(function (x) { return '<li class="be-at">• ' + esc(x) + "</li>"; }).join("") + "</ul></details>"; }).join("") +
         '<div class="kartu"><b>Target 12 minggu</b><ul>' + (EC.rencana12 || []).map(function (r) { return '<li class="fb-i"><div class="tumbuh">' + esc(r) + "</div></li>"; }).join("") + "</ul></div>" +
-        '<details class="kartu"><summary><b>Catatan rencana lama</b></summary><ul>' + B.rencana.map(function (r) { return '<li class="fb-i"><div class="tumbuh">' + esc(r) + "</div></li>"; }).join("") + "</ul></details>"; satuTerbuka(isi); }
+        '<details class="kartu"><summary><b>Catatan rencana lama</b></summary><ul>' + B.rencana.map(function (r) { return '<li class="fb-i"><div class="tumbuh">' + esc(r) + "</div></li>"; }).join("") + "</ul></details>"; satuTerbuka(isi);
+      var br = isi.querySelector("[data-rutin]"); if (br) br.addEventListener("click", function () { var h = hariIni(); if (S.rutin.indexOf(h) < 0) { catat(function (s) { s.rutin.push(h); if (s.rutin.length > 500) s.rutin = s.rutin.slice(-500); }); } lihatRencana(isi); }); }
     var frasaUji = false, frasaBuka = {};
     function ucap(t) { try { var u = new SpeechSynthesisUtterance(t.replace(/^Q:.*?→\s*/, "")); u.lang = "en-US"; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {} }
     function lihatFrasa(isi) {
       var bisaSuara = typeof speechSynthesis !== "undefined";
-      isi.innerHTML = '<div class="met">Ucapkan tiap kalimat keras-keras 5 kali. ' + (bisaSuara ? "Tekan 🔊 untuk mendengar contoh bunyinya. " : "") + 'Cara baca = perkiraan bunyi untuk lidah Indonesia.</div>' +
+      isi.innerHTML = '<div class="met">Ucapkan tiap kalimat keras-keras 5 kali. Tiap kalimat yang Anda dengarkan 🔊 atau buka di mode latihan = +2 XP (sekali per kalimat per hari). ' + (bisaSuara ? "Tekan 🔊 untuk mendengar contoh bunyinya. " : "") + 'Cara baca = perkiraan bunyi untuk lidah Indonesia.</div>' +
         '<label class="met fr-uji"><input type="checkbox" data-uji' + (frasaUji ? " checked" : "") + '> Mode latihan: sembunyikan bahasa Inggris, tebak dari artinya, ketuk untuk melihat</label>' +
         EC.frasa.map(function (k) { return '<details class="kartu" data-k="' + k.id + '"' + (frasaBuka[k.id] ? " open" : "") + '><summary><b>' + k.ikon + " " + esc(k.nama) + '</b> <span class="met">· ' + k.item.length + ' kalimat</span></summary><div class="met">' + esc(k.ket) + '</div><ul class="fr-daftar">' +
           k.item.map(function (f, i) { var qa = /^Q:\s*(.*?)\s*→\s*(.*)$/.exec(f[0]), qi = /^(.*?)\s*→\s*(.*)$/.exec(f[1]);
@@ -260,8 +269,8 @@
             (bisaSuara ? '<button type="button" class="fb-g" data-u="' + k.id + ":" + i + '" title="Dengarkan">🔊</button>' : "") + "</li>"; }).join("") + "</ul></details>"; }).join("");
       isi.querySelector("[data-uji]").addEventListener("change", function () { frasaUji = this.checked; lihatFrasa(isi); });
       isi.querySelectorAll("details[data-k]").forEach(function (d) { d.addEventListener("toggle", function () { frasaBuka[d.dataset.k] = d.open; }); });
-      isi.querySelectorAll("li.fr").forEach(function (li) { li.addEventListener("click", function (e) { if (!e.target.closest("[data-u]")) li.classList.toggle("tutup"); }); });
-      isi.querySelectorAll("[data-u]").forEach(function (b) { b.addEventListener("click", function () { var a = b.dataset.u.split(":"), k = EC.frasa.filter(function (x) { return x.id === a[0]; })[0]; if (k) ucap(k.item[+a[1]][0]); }); });
+      isi.querySelectorAll("li.fr").forEach(function (li) { li.addEventListener("click", function (e) { if (e.target.closest("[data-u]")) return; var tadi = li.classList.contains("tutup"); li.classList.toggle("tutup"); var u = li.querySelector("[data-u]"), d = li.closest("details[data-k]"); if (tadi) catatFrasa(u ? u.dataset.u : (d ? d.dataset.k : "") + ":" + [].indexOf.call(li.parentNode.children, li)); }); });
+      isi.querySelectorAll("[data-u]").forEach(function (b) { b.addEventListener("click", function () { var a = b.dataset.u.split(":"), k = EC.frasa.filter(function (x) { return x.id === a[0]; })[0]; if (k) { ucap(k.item[+a[1]][0]); catatFrasa(b.dataset.u); } }); });
       if (!document.getElementById("fr-css")) { var c = document.createElement("style"); c.id = "fr-css";
         c.textContent = ".fr-uji{display:flex;gap:8px;align-items:center;margin:4px 0}.fr-uji input{width:auto!important;min-height:0!important}.fr-en{font-size:15px}.fr-q{font-size:13px;color:#9fe0ee;font-weight:600;margin-bottom:3px}.fr-id{font-size:13px;color:#c9d2e3}.fr-baca{font-size:12.5px;color:#9fe0ee;font-style:italic;margin-top:2px}.fr-cat{font-size:12px;color:#ffd98a;margin-top:2px}" +
           ".fb li.fr{align-items:flex-start;cursor:pointer}.fb li.fr.tutup .fr-en,.fb li.fr.tutup .fr-baca,.fb li.fr.tutup .fr-cat{filter:blur(6px);opacity:.5}.fb li.fr.tutup .fr-en{user-select:none}";
