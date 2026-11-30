@@ -1,0 +1,48 @@
+/* Sidebar gaya "tab menyatu" (khusus laptop, lebar ≥ 1000px).
+   Sidebar berwarna aksen penuh; isi halaman jadi lembar bersudut bulat di kanannya.
+   Menu aktif berwarna sama dengan lembar isi dan menyambung ke sana lewat
+   dua sudut cekung, seperti tab. Warna tetap mengikuti tema/aksen pilihan. */
+@media (min-width:1000px){
+  :root{--sb-col:color-mix(in srgb,var(--bg) 52%,#000);--sb-pad:16px;--sb-r:16px}
+  :root[data-mode="light"]{--sb-col:color-mix(in srgb,var(--accent) 88%,#000)}
+  /* warna teks halaman disimpan dulu, karena di dalam sidebar --ink diganti terang */
+  .shell{--page-ink:var(--ink);--page-accent:var(--accent);background:var(--sb-col)}
+  body:has(.shell){background-color:var(--sb-col)}
+
+  /* sidebar: rata, tanpa kartu/bayangan, tanpa scrollbar yang menggeser tab */
+  :root[data-ui] .side{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;clip-path:none!important;outline:0!important;
+    padding:20px var(--sb-pad) 16px!important;margin:0!important;scrollbar-width:none;overflow-x:visible;
+    --ink:#F4F8F7;--muted:rgba(244,248,247,.72);--line:rgba(255,255,255,.16);color:var(--ink)}
+  :root[data-ui] .side::-webkit-scrollbar{display:none}
+  :root[data-ui] .side::before,:root[data-ui] .side::after{display:none!important}
+  .side .side-foot{border-top-color:rgba(255,255,255,.16)}
+
+  /* lembar isi halaman */
+  :root[data-ui] .main{background-color:var(--bg);background-image:var(--pat-img,none);background-attachment:fixed;
+    border-radius:30px 0 0 30px;box-shadow:-10px 0 30px rgba(0,0,0,.12);position:relative;z-index:1}
+
+  /* item menu biasa */
+  :root[data-ui] .side .nav :is(a[data-tab],.ng-btn){color:var(--ink);background:transparent;box-shadow:none;border:0;position:relative}
+  :root[data-ui] .side .nav :is(a[data-tab],.ng-btn):hover{background:rgba(255,255,255,.09)}
+  :root[data-ui] .side .nav :is(a[data-tab],.ng-btn) .ic{stroke:currentColor;opacity:.9}
+  :root[data-ui] .side .ngrp:has(a[aria-current="page"])>.ng-btn{background:rgba(255,255,255,.08);font-weight:600}
+  :root[data-ui] .side .nsub{border-left-color:rgba(255,255,255,.2)}
+
+  /* menu aktif = tab yang menyambung ke lembar isi */
+  :root[data-ui] .side .nav a[aria-current="page"]{
+    margin-right:calc(-1 * var(--sb-pad));border-radius:var(--sb-r) 0 0 var(--sb-r)!important;
+    background-color:var(--bg)!important;background-image:var(--pat-img,none)!important;background-attachment:fixed!important;
+    color:var(--page-accent)!important;font-weight:600;box-shadow:none!important;z-index:2;overflow:visible}
+  :root[data-ui] .side .nav a[aria-current="page"] .ic{stroke:var(--page-accent);opacity:1}
+  :root[data-ui] .side .nav a[aria-current="page"] :is(.ni,.cnt,.badge){color:inherit}
+  :root[data-ui] .side .nav a[aria-current="page"]::before,
+  :root[data-ui] .side .nav a[aria-current="page"]::after{content:"";position:absolute;right:0;width:var(--sb-r);height:var(--sb-r);pointer-events:none;
+    display:block!important;opacity:1!important;transform:none!important;animation:none!important;border-radius:0!important;box-shadow:none!important}
+  :root[data-ui] .side .nav a[aria-current="page"]::before{top:calc(-1 * var(--sb-r));left:auto;background:radial-gradient(circle at 0 0,transparent calc(var(--sb-r) - .5px),var(--bg) var(--sb-r))!important}
+  :root[data-ui] .side .nav a[aria-current="page"]::after{bottom:calc(-1 * var(--sb-r));top:auto;left:auto;background:radial-gradient(circle at 0 100%,transparent calc(var(--sb-r) - .5px),var(--bg) var(--sb-r))!important}
+
+  /* logo & teks brand tetap terbaca di atas warna aksen */
+  .side .side-brand .mark{color:#fff}
+  .side .side-brand :is(.sub,.side-date){color:var(--muted)}
+}
