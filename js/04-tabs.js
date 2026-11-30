@@ -2243,33 +2243,28 @@
   function syncAsetInv(){
     const k=$("aset-inv").value,on=!!INV[k];
     $("aset-invbox").hidden=!on;
-    ["aset-qty","aset-px"].forEach(i=>{$(i).required=false});
+    $("aset-amt").required=!on;$("aset-amt").readOnly=on;$("aset-amt-lab").classList.toggle("inv-auto",on);
+    ["aset-qty","aset-px"].forEach(i=>{$(i).required=on});
     if(on){const d=INV[k];
       $("aset-qty-lab").textContent=TT("Quantity","Jumlah")+" ("+TT(d.u[0],d.u[1])+")";
       $("aset-buy-lab").textContent=TT("Buy price","Harga beli")+" "+TT(d.p[0],d.p[1])+" (Rp)";
-      $("aset-px-lab").textContent=TT("Current price","Harga sekarang")+" "+TT(d.p[0],d.p[1])+" ("+TT("optional","opsional")+")";
+      $("aset-px-lab").textContent=TT("Current price","Harga sekarang")+" "+TT(d.p[0],d.p[1])+" (Rp)";
       if(!$("aset-group").value.trim())$("aset-group").placeholder=TT(d.n[0],d.n[1]);
     }else $("aset-group").placeholder=TT("e.g. Vehicles, Savings, Property","mis. Kendaraan, Tabungan, Properti");
     calcAsetInv();
   }
-  /* Harga sekarang opsional: kalau diisi, Nilai dihitung otomatis (jumlah × harga);
-     kalau kosong, Nilai diisi sendiri. */
   function calcAsetInv(){
-    const k=$("aset-inv").value,on=!!INV[k];
-    const q=on?parseAmt($("aset-qty").value):NaN,b=on?parseAmt($("aset-buy").value):NaN,px=on?parseAmt($("aset-px").value):NaN,m=on?INV[k].m:1;
-    const auto=on&&q>0&&px>0;
-    $("aset-amt").readOnly=auto;$("aset-amt").required=!auto;$("aset-amt-lab").classList.toggle("inv-auto",auto);
-    if(!on){$("aset-calc").textContent="";return}
-    if(auto)$("aset-amt").value=Math.round(q*m*px).toLocaleString("id-ID");
-    const val=auto?q*m*px:parseAmt($("aset-amt").value)||0,cost=(q>0&&b>0)?q*m*b:0;
-    let t=auto?TT("Value","Nilai")+" "+rp(Math.round(val)):TT("No current price: fill in the value yourself","Harga sekarang kosong: isi Nilai sendiri");
-    if(k==="saham"&&q>0)t+=" · "+fmtQty(q*100)+" "+TT("shares","lembar");
-    if(cost>0)t+=" · "+TT("cost","modal")+" "+rp(Math.round(cost));
-    if(cost>0&&val>0){const g=val-cost;t+=" · "+(g>=0?"+":"−")+rp(Math.abs(Math.round(g))).replace("−","")+" ("+(g>=0?"+":"−")+Math.abs(g/cost*100).toFixed(1).replace(".",",")+"%)"}
+    const k=$("aset-inv").value;if(!INV[k]){$("aset-calc").textContent="";return}
+    const q=parseAmt($("aset-qty").value),b=parseAmt($("aset-buy").value),px=parseAmt($("aset-px").value),m=INV[k].m;
+    const val=(q||0)*m*(px||0),cost=(q||0)*m*(b||0);
+    $("aset-amt").value=val?Math.round(val).toLocaleString("id-ID"):"";
+    let t=TT("Value","Nilai")+" "+rp(Math.round(val));
+    if(k==="saham"&&q)t+=" · "+fmtQty(q*100)+" "+TT("shares","lembar");
+    if(cost>0&&val>0){const g=val-cost;t+=" · "+TT("cost","modal")+" "+rp(Math.round(cost))+" · "+(g>=0?"+":"−")+rp(Math.abs(Math.round(g))).replace("−","")+" ("+(g>=0?"+":"−")+Math.abs(g/cost*100).toFixed(1).replace(".",",")+"%)"}
     $("aset-calc").textContent=t;
   }
   $("aset-inv").addEventListener("change",syncAsetInv);
-  ["aset-qty","aset-buy","aset-px","aset-amt"].forEach(i=>$(i).addEventListener("input",()=>{if(i!=="aset-amt"||!$("aset-amt").readOnly)calcAsetInv()}));
+  ["aset-qty","aset-buy","aset-px"].forEach(i=>$(i).addEventListener("input",calcAsetInv));
   function resetAset(){$("f-aset").reset();syncAsetInv();setEditing("aset",null,ASSL)}
   $("f-aset").addEventListener("submit",async e=>{
     e.preventDefault();
@@ -2278,10 +2273,10 @@
     const data={type:"aset",name,group:$("aset-group").value.trim().slice(0,60),date:$("aset-date").value||today(),note:$("aset-note").value.trim(),inv:"",sym:"",qty:0,buy:0,price:0};
     if(on){
       const q=parseAmt($("aset-qty").value),b=parseAmt($("aset-buy").value),px=parseAmt($("aset-px").value);
-      Object.assign(data,{inv:k,sym:$("aset-sym").value.trim().toUpperCase().slice(0,20),qty:q>0?q:0,buy:b>0?b:0,price:px>0?px:0,priceAt:px>0?today():""});
+      if(!(q>0)||!(px>0)){notice(TT("Fill in the quantity and current price.","Isi jumlah dan harga sekarang."));return}
+      Object.assign(data,{inv:k,sym:$("aset-sym").value.trim().toUpperCase().slice(0,20),qty:q,buy:isNaN(b)?0:b,price:px,priceAt:today()});
       if(!data.group)data.group=TT(INV[k].n[0],INV[k].n[1]);
-      if(data.qty&&data.price)amount=Math.round(invVal(data));
-      else if(isNaN(amount)){notice(TT("Fill in the value, or the quantity and current price.","Isi Nilai, atau jumlah dan harga sekarang."));return}
+      amount=Math.round(invVal(data));
     }else if(isNaN(amount)){notice("Amount must be a number, e.g. 1.500.000.");return}
     notice("");data.amount=amount;
     if(await save("fin",editing.aset,data))resetAset();
@@ -2412,7 +2407,7 @@
     {const gt=g=>Math.max(0,...G[g].map(fsTime)),cmp=fsCmp("aset",gsum,g=>g,gt),noG=names.filter(g=>!g);names.splice(0,names.length,...names.filter(Boolean).sort(cmp),...noG)}
     const row=f=>{const k=invOf(f);let meta='',gain='';
       if(k){const d=INV[k],c=invCost(f),v=+f.amount||0;
-        meta='<span class="pill p-acc">'+TT(d.n[0],d.n[1])+(f.sym?' · '+esc(f.sym):'')+'</span>'+(f.qty?'<span class="mono">'+fmtQty(f.qty)+' '+TT(d.u[0],d.u[1])+(f.price?' × '+rp(f.price):'')+'</span>':'')+(f.buy?'<span class="mono">'+TT("buy","beli")+' '+rp(f.buy)+'</span>':'')+(f.priceAt?'<span>'+TT("price as of","harga per")+' '+esc(fmtDate(f.priceAt))+'</span>':'');
+        meta='<span class="pill p-acc">'+TT(d.n[0],d.n[1])+(f.sym?' · '+esc(f.sym):'')+'</span><span class="mono">'+fmtQty(f.qty)+' '+TT(d.u[0],d.u[1])+' × '+rp(f.price)+'</span>'+(f.buy?'<span class="mono">'+TT("buy","beli")+' '+rp(f.buy)+'</span>':'')+(f.priceAt?'<span>'+TT("price as of","harga per")+' '+esc(fmtDate(f.priceAt))+'</span>':'');
         if(c>0){const g=v-c,pc=g/c*100;gain='<span class="inv-g '+(g>=0?'up':'dn')+' mono">'+(g>=0?'+':'−')+rp(Math.abs(g)).replace("−","")+' · '+(g>=0?'+':'−')+Math.abs(pc).toFixed(1).replace(".",",")+'%</span>'}}
       else meta=f.date?'<span class="mono">'+esc(fmtDate(f.date))+'</span>':'';
       return '<li'+(k?' class="inv-row"':'')+'><div class="grow"><div class="ttl">'+esc(f.name)+'</div><div class="meta">'+meta+(f.note?'<span>'+esc(f.note)+'</span>':'')+'</div></div><span class="inv-amt"><span class="amt">'+rp(f.amount)+'</span>'+gain+'</span>'+(k?'<button type="button" class="ghost inv-px" data-aspx="'+esc(f.id)+'" title="'+TT("Update price","Perbarui harga")+'">'+TT("Price","Harga")+'</button>':'')+rowActs(f.id)+'</li>'};
