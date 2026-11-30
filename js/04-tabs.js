@@ -115,6 +115,9 @@
     try{await ref.set(body);notice("");return true}
     catch(e){handleWriteErr(e);return false}
   }
+  /* data untuk kartu tambahan Ringkasan (js/38) */
+  window.IMP_OV_API={items:()=>items,byKind:k=>byKind(k),rp:n=>rp(n),fmtDate:d=>fmtDate(d),daysLeft:d=>daysLeft(d),today:()=>today(),
+    acctBal:a=>acctBal(a,byKind("fin")),liabRest:l=>liabStats(l).rest,isTx:f=>isTx(f),txDir:f=>txDir(f)};
   /* Ringkasan › Tautan: simpan urutan hasil seret (field ovo = nomor urut) */
   window.IMP_LINK_ORDER=async ids=>{for(let i=0;i<ids.length;i++){const l=items.find(x=>x.id===ids[i]);if(l&&l.ovo!==i)await patch(ids[i],{ovo:i})}};
   async function patch(id,data){
