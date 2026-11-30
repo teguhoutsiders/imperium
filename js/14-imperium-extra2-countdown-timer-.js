@@ -208,7 +208,7 @@
       x.imageSmoothingQuality="high";x.drawImage(img,(size-dw)/2,(size-dh)/2,dw,dh);x.restore();
       return c.toDataURL("image/png");
     }
-    var o={i192:draw(192,false,true),i512:draw(512,false,true),m512:draw(512,true,true),i180:draw(180,false,true),t:Date.now()};
+    var f=!!bg,o={i192:draw(192,false,f),i512:draw(512,false,f),m512:draw(512,true,f),i180:draw(180,false,f),t:Date.now()};
     return o;
   }
   function buildIconCard(){
@@ -218,7 +218,7 @@
       +'<p class="hint">Ganti ikon Imperium di layar utama HP dan di tab browser. Berlaku di semua perangkat yang masuk dengan akun Imperium Anda.</p>'
       +'<div class="ic-row"><div class="ic-prev"><img id="ic-cur" alt="Logo sekarang"><small>Sekarang</small></div><div class="ic-prev"><img id="ic-new" alt="" hidden><span class="ic-empty" id="ic-empty">Belum dipilih</span><small>Baru</small></div></div>'
       +'<label>Pilih gambar (PNG/JPG, persegi lebih bagus)<input type="file" id="ic-file" accept="image/*"></label>'
-      +'<div class="ic-opts"><label>Warna latar<input type="color" id="ic-bg" value="#2a0f2e"></label><label>Ukuran<select id="ic-zoom"><option value="1">Penuh (dipotong persegi)</option><option value="0.82">Ada jarak tepi</option><option value="0.65">Kecil di tengah</option></select></label></div>'
+      +'<div class="ic-opts"><label class="ic-tr"><input type="checkbox" id="ic-tr" checked> Tanpa latar (transparan)</label><label>Warna latar<input type="color" id="ic-bg" value="#2a0f2e" disabled></label><label>Ukuran<select id="ic-zoom"><option value="1">Penuh (dipotong persegi)</option><option value="0.82">Ada jarak tepi</option><option value="0.65">Kecil di tengah</option></select></label></div>'
       +'<div class="preview"><button type="button" class="primary" id="ic-save" disabled>Pakai logo ini</button><button type="button" id="ic-reset">Kembalikan logo bawaan</button></div>'
       +'<p class="hint" id="ic-msg" role="status"></p>'
       +'<details class="ic-how"><summary>Supaya ikon di layar utama ikut berubah</summary><ol><li>Simpan logo baru di sini.</li><li>Hapus ikon Imperium lama dari layar utama HP (tekan lama → Hapus / Copot).</li><li>Buka lagi halaman Imperium di Chrome (Android) atau Safari (iPhone).</li><li>Android: menu ⋮ → <b>Instal aplikasi</b> / Tambahkan ke layar utama. iPhone: tombol Bagikan → <b>Tambah ke Layar Utama</b>.</li></ol></details>';
@@ -226,7 +226,7 @@
     var img=null,cur=null;
     cur=pickIcon();
     $("ic-cur").src=cur?cur.i192:"icon-192-v2.png";
-    function preview(){if(!img)return;var o=makeIcons(img,$("ic-bg").value,+$("ic-zoom").value);$("ic-new").src=o.m512;$("ic-new").hidden=false;$("ic-empty").hidden=true;$("ic-save").disabled=false;return o}
+    function preview(){if(!img)return;var tr=$("ic-tr").checked;$("ic-bg").disabled=tr;var o=makeIcons(img,tr?null:$("ic-bg").value,+$("ic-zoom").value);$("ic-new").src=o.m512;$("ic-new").hidden=false;$("ic-empty").hidden=true;$("ic-save").disabled=false;return o}
     $("ic-file").onchange=function(){
       var f=this.files&&this.files[0];if(!f)return;
       if(!/^image\//.test(f.type)){$("ic-msg").textContent="File itu bukan gambar.";return}
@@ -234,7 +234,7 @@
       im.onload=function(){img=im;preview();$("ic-msg").textContent=(im.naturalWidth<192||im.naturalHeight<192)?"Gambar kecil ("+im.naturalWidth+"×"+im.naturalHeight+"), ikon bisa terlihat buram. Disarankan minimal 512×512.":""};
       im.onerror=function(){$("ic-msg").textContent="Gambar tidak bisa dibaca."};im.src=u;
     };
-    $("ic-bg").oninput=preview;$("ic-zoom").onchange=preview;
+    $("ic-bg").oninput=preview;$("ic-tr").onchange=function(){$("ic-bg").disabled=this.checked;preview()};$("ic-zoom").onchange=preview;
     $("ic-save").onclick=function(){
       var o=preview();if(!o)return;
       try{localStorage.setItem(IK,JSON.stringify(o))}catch(e){$("ic-msg").textContent="Gagal menyimpan logo (memori browser penuh). Coba gambar yang lebih kecil.";return}

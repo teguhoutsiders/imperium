@@ -698,6 +698,9 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
 #imp-iconcard .ic-empty{display:grid;place-items:center;font-size:11px;text-align:center;border:1px dashed var(--line);box-shadow:none}
 #imp-iconcard .ic-empty[hidden]{display:none}
 #imp-iconcard .ic-opts{display:grid;grid-template-columns:auto 1fr;gap:10px}
+#imp-iconcard .ic-tr{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+#imp-iconcard .ic-tr input{width:auto}
+#imp-iconcard .ic-prev img{background:repeating-conic-gradient(var(--sunk) 0 25%,transparent 0 50%) 0 0/12px 12px}
 #imp-iconcard input[type=color]{width:56px;height:36px;padding:2px}
 #imp-iconcard .ic-how ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 #imp-iconcard .ic-how summary{cursor:pointer;font-weight:600;font-size:13px}
