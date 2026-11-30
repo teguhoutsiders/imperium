@@ -46,3 +46,14 @@
   .side .side-brand .mark{color:#fff}
   .side .side-brand :is(.sub,.side-date){color:var(--muted)}
 }
+
+/* Header halaman yang membeku saat scroll: selebar lembar isi sampai tepi kanan,
+   sehingga kartu di belakangnya tidak mengintip di sisi kanan (laptop) */
+@media (min-width:761px){
+  :root .main>.topbar{width:auto!important;max-width:none!important;align-self:stretch!important}
+  :root .main{scrollbar-gutter:stable}
+}
+@media (min-width:1000px){
+  :root[data-ui] .main>.topbar{border-top-left-radius:30px}
+  :root[data-ui] .main.hdr-stuck>.topbar{box-shadow:0 1px 0 var(--line),0 12px 22px -18px rgba(0,0,0,.65)!important}
+}

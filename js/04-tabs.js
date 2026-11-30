@@ -2669,7 +2669,7 @@
   $("menu-card").addEventListener("click",e=>{
     if(e.target.closest("#menu-reset")){menuOrder={};applyMenu();renderMenuCard();saveMenu()}
   });
-  addEventListener("hashchange",renderMenuCard);
+  addEventListener("hashchange",renderMenuCard);addEventListener("imp-lang",renderMenuCard);
   applyMenu();renderMenuCard();
 
   /* ---------- TEMA ---------- */
