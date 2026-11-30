@@ -92,3 +92,36 @@
 /* pratinjau kecil di Pengaturan memakai markup yang sama */
 .imp-sp.sp-prev{position:absolute;inset:auto;left:50%;top:50%;width:420px;height:340px;margin:-170px 0 0 -210px;z-index:0;transform:scale(var(--pz,.42));transform-origin:center;transition:none}
 @media (prefers-reduced-motion:reduce){.imp-sp .sp-fx i,.imp-sp .sp-d i,.imp-sp .sp-t span{animation:none!important;opacity:1;transform:none;color:inherit}}
+
+/* ===== Logo & tulisan IMPERIUM di sidebar ikut gaya loading (html[data-sp]) ===== */
+.side-brand .brand-row{position:relative;--spg:color-mix(in srgb,var(--accent,#4fd1c5) 80%,#fff)}
+.side-brand .side-logo{position:relative;z-index:1}
+.side-brand .mark .mk{display:inline-block;color:inherit}
+.side-brand .mark .mk-a{color:var(--accent)}
+.side-brand .brand-row::before,.side-brand .brand-row::after{content:"";position:absolute;pointer-events:none;display:none}
+/* Orbit: titik bulan mengitari logo, logo melayang */
+[data-sp="orbit"] .side-brand .brand-row::before{display:block;left:-7px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:radial-gradient(circle at 50% 3px,var(--spg) 0 3px,transparent 3.6px);animation:spSpin 2.6s linear infinite}
+[data-sp="orbit"] .side-brand .side-logo{animation:spFloat 2.6s ease-in-out infinite}
+/* Radar: sapuan cahaya di belakang logo */
+[data-sp="radar"] .side-brand .brand-row::before{display:block;left:-7px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:conic-gradient(from 0deg,transparent 0 70%,color-mix(in srgb,var(--spg) 55%,transparent) 97%,var(--spg) 100%);animation:spSpin 2s linear infinite}
+[data-sp="radar"] .side-brand .side-logo{animation:spBlip 2s ease-in-out infinite}
+/* Neon: cincin menyala, huruf menyala bergantian */
+[data-sp="neon"] .side-brand .brand-row::before{display:block;left:-5px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:2px solid var(--spg);border-color:var(--spg) transparent var(--spg) transparent;box-shadow:0 0 8px var(--spg);animation:spSpin 1.8s linear infinite}
+[data-sp="neon"] .side-brand .side-logo{animation:spNeonS 1.8s ease-in-out infinite}
+@keyframes spNeonS{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3) saturate(1.2)}}
+[data-sp="neon"] .side-brand .mark .mk{animation:spMk 3s ease-in-out infinite;animation-delay:calc(var(--i) * .14s)}
+/* Gelombang: logo memantul, riak menyebar */
+[data-sp="ripple"] .side-brand .brand-row::before{display:block;left:0;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;border:2px solid var(--spg);opacity:0;animation:spRipS 2.4s cubic-bezier(.2,.6,.4,1) infinite}
+[data-sp="ripple"] .side-brand .side-logo{animation:spBounceS 1.6s cubic-bezier(.3,0,.5,1) infinite}
+/* Imperial: koin emas berputar, huruf berkilau emas */
+[data-sp="imperial"] .side-brand .brand-row{perspective:300px}
+[data-sp="imperial"] .side-brand .side-logo{animation:spCoin 3.2s cubic-bezier(.6,0,.4,1) infinite;filter:drop-shadow(0 0 8px rgba(232,199,102,.45))}
+[data-sp="imperial"] .side-brand .mark .mk{animation:spShine 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * .1s)}
+[data-sp="imperial"] .side-brand .mark{color:#E8C766!important}
+/* Klasik: cincin berputar di sekitar logo, logo bernapas */
+[data-sp="klasik"] .side-brand .brand-row::before{display:block;left:-5px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.8);animation:spSpin 1s linear infinite}
+[data-sp="klasik"] .side-brand .side-logo{animation:spBreath 2s ease-in-out infinite}
+@keyframes spMk{0%,15%,85%,100%{text-shadow:none;filter:none}35%,60%{text-shadow:0 0 6px var(--spg),0 0 14px var(--spg);filter:brightness(1.25)}}
+@keyframes spRipS{0%{transform:scale(.95);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+@keyframes spBounceS{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}55%{transform:translateY(-5px)}85%{transform:translateY(0) scale(1.06,.94)}}
+@media (prefers-reduced-motion:reduce){.side-brand *,.side-brand .brand-row::before{animation:none!important}}

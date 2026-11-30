@@ -19,7 +19,13 @@
     var w=document.createElement("div");w.id="sp-play";w.innerHTML=markup(s,"");var el=w.firstChild;el.title=T("Click to close","Klik untuk menutup");document.body.appendChild(el);el.id="sp-play";
     function close(){el.classList.add("out");setTimeout(function(){el.remove()},500)}
     el.addEventListener("click",close);setTimeout(close,2800)}
-  function choose(s){var o={kind:"splash",s:s,t:Date.now()};try{localStorage.setItem(LS,JSON.stringify(o))}catch(_){}if(window.IMP_DOC_SAVE)window.IMP_DOC_SAVE("splash",o);render();play(s)}
+  /* logo & tulisan IMPERIUM di sidebar ikut bergerak sesuai gaya loading (atribut data-sp di <html>) */
+  function brand(s){document.documentElement.setAttribute("data-sp",s);
+    document.querySelectorAll(".side-brand .mark").forEach(function(m){if(m.dataset.split)return;m.dataset.split="1";var i=0,out="";
+      [].forEach.call(m.childNodes,function(n){if(n.nodeType===3)out+=n.textContent.split("").map(function(ch){return '<span class="mk" style="--i:'+(i++)+'">'+esc(ch)+"</span>"}).join("");
+        else if(n.nodeType===1)out+='<span class="mk mk-a" style="--i:'+(i++)+'">'+esc(n.textContent)+"</span>"});m.innerHTML=out})}
+  brand(cur());
+  function choose(s){brand(s);var o={kind:"splash",s:s,t:Date.now()};try{localStorage.setItem(LS,JSON.stringify(o))}catch(_){}if(window.IMP_DOC_SAVE)window.IMP_DOC_SAVE("splash",o);render();play(s)}
   function render(){var g=document.getElementById("sp-grid");if(!g)return;var c=cur();
     g.innerHTML=STY.map(function(x){return '<button type="button" class="sp-tile'+(x[0]===c?" on":"")+'" data-spst="'+x[0]+'" aria-pressed="'+(x[0]===c)+'"><span class="sp-box">'+markup(x[0],"sp-prev")+'</span><b>'+x[1]+(x[0]===c?" ✓":"")+'</b><small>'+T(x[3],x[2])+"</small></button>"}).join("")}
   function build(){var host=document.getElementById("tab-pengaturan");if(!host||document.getElementById("sp-card"))return;
@@ -31,5 +37,5 @@
   addEventListener("imp-lang",function(){var c=document.getElementById("sp-card");if(c){c.remove();build()}});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
   /* perubahan dari perangkat lain ikut diperbarui */
-  setInterval(function(){if((location.hash||"")==="#pengaturan"){var g=document.getElementById("sp-grid"),on=g&&g.querySelector(".sp-tile.on");if(on&&on.dataset.spst!==cur())render()}},5000);
+  setInterval(function(){if((location.hash||"")==="#pengaturan"){var g=document.getElementById("sp-grid"),on=g&&g.querySelector(".sp-tile.on");if(on&&on.dataset.spst!==cur())render()}if(document.documentElement.getAttribute("data-sp")!==cur())brand(cur())},5000);
 })();
