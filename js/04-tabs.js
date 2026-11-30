@@ -115,6 +115,8 @@
     try{await ref.set(body);notice("");return true}
     catch(e){handleWriteErr(e);return false}
   }
+  /* Ringkasan › Tautan: simpan urutan hasil seret (field ovo = nomor urut) */
+  window.IMP_LINK_ORDER=async ids=>{for(let i=0;i<ids.length;i++){const l=items.find(x=>x.id===ids[i]);if(l&&l.ovo!==i)await patch(ids[i],{ovo:i})}};
   async function patch(id,data){
     try{await col.doc(id).update(Object.assign({updated:Date.now()},data));return true}catch(e){handleWriteErr(e);return false}
   }
@@ -1515,9 +1517,9 @@
     html+=card("ren","Lead time","masa-aktif",rb);
 
     /* links */
-    const ol=byKind("link").sort((a,b)=>(a.created||0)-(b.created||0));
+    const ol=byKind("link").sort((a,b)=>(a.ovo??1e9)-(b.ovo??1e9)||(a.created||0)-(b.created||0));
     let lb='<details class="ovl-add" id="ovl-add"'+(ovlOpen?' open':'')+'><summary><span class="ovl-plus">＋</span><span>Add link</span></summary><form class="ovl-form" id="ovl-form" autocomplete="off"><input id="ovl-url" maxlength="1000" inputmode="url" placeholder="Paste a link (https://…)" aria-label="Paste a link (https://…)" required><input id="ovl-name" maxlength="150" placeholder="Name (optional)" aria-label="Name (optional)"><button class="primary" type="submit">Add</button></form></details>';
-    if(ol.length)lb+='<ul class="ovl-list">'+ol.map(l=>'<li><a href="'+esc(safeHref(l.url))+'" target="_blank" rel="noopener noreferrer" title="'+esc(l.url)+'">'+ovLogo(l)+'<span class="grow"><span class="t">'+esc(l.title)+'</span><span class="d">'+esc(host(l.url))+'</span></span></a><button type="button" class="ovl-x" data-ovl-del="'+esc(l.id)+'" aria-label="Remove link" title="Remove link">×</button></li>').join("")+'</ul>';
+    if(ol.length)lb+='<ul class="ovl-list">'+ol.map(l=>'<li data-ovl-id="'+esc(l.id)+'"><a href="'+esc(safeHref(l.url))+'" target="_blank" rel="noopener noreferrer" draggable="false" title="'+esc(l.url)+'">'+ovLogo(l)+'<span class="grow"><span class="t">'+esc(l.title)+'</span><span class="d">'+esc(host(l.url))+'</span></span></a><button type="button" class="ovl-x" data-ovl-del="'+esc(l.id)+'" aria-label="Remove link" title="Remove link">×</button></li>').join("")+'</ul>';
     else lb+='<p class="hint">No links yet. Tap Add link, paste the address and give it a name.</p>';
     html+=card("links","Links","",lb);
 

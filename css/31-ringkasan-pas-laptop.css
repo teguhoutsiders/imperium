@@ -73,3 +73,11 @@
 .inv-g.dn,#aset-sum .s.neg{color:var(--crit)}
 #aset-list .inv-px{padding:4px 10px;font-size:12.5px;flex:none}
 @media (max-width:560px){#f-aset .inv-box{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Ringkasan › Tautan: seret untuk mengurutkan ---------- */
+#tab-overview .ovl-list li{-webkit-touch-callout:none}
+#tab-overview .ovl-list a{-webkit-user-drag:none;user-select:none}
+#tab-overview .ovl-list img{-webkit-user-drag:none;pointer-events:none}
+#tab-overview .ovl-list.ovl-sorting,#tab-overview .ovl-list.ovl-sorting *{cursor:grabbing!important}
+#tab-overview .ovl-list li.ovl-drag{position:relative;z-index:3;transform:scale(1.02);box-shadow:0 10px 26px rgba(0,0,0,.35);outline:2px solid var(--accent);border-radius:14px;transition:none}
+#tab-overview .ovl-list li.ovl-drag a{pointer-events:none}
