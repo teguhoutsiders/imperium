@@ -128,11 +128,12 @@
   }
   async function delAssets(ids){if(!assets||!ids)return;for(const a of [].concat(ids)){if(!a)continue;try{await assets.delete(a)}catch(_){}}}
   /* file .xlsx dari menu Excel disimpan ke Library › Files › Excel; satu file per lembar, diperbarui setiap kali disimpan (Teguh 2026-11-26) */
-  window.IMP_SAVE_FILE=async(blob,name,key)=>{
+  window.IMP_SAVE_FILE=async(blob,name,key,fld)=>{
     if(!assets||!col)return false;
     try{
-      const FID="fld-excel";
-      if(!items.some(i=>i.id===FID))await save("folder",FID,{name:"Excel",parent:""});
+      /* fld opsional: {id,name} folder tujuan di Berkas (mis. Tabel); bawaan folder Excel */
+      const FID=fld&&fld.id||"fld-excel";
+      if(!items.some(i=>i.id===FID))await save("folder",FID,{name:fld&&fld.name||"Excel",parent:""});
       const r=await assets.upload(blob,{type:blob.type});
       const old=items.find(i=>i.kind==="file"&&i.xlkey===key);
       if(old){const ok=await patch(old.id,{name:name.slice(0,200),size:r.sizeBytes||blob.size,type:blob.type,asset:r.id});if(ok&&old.asset&&old.asset!==r.id)await delAssets(old.asset);if(!ok)await delAssets(r.id);return ok}

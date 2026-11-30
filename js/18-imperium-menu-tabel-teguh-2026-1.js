@@ -98,6 +98,7 @@
       +'<div class="tb-g"><label class="tb-sz" title="'+T("Width of selected columns (px)","Lebar kolom terpilih (px)")+'">↔<input type="number" min="40" max="800" step="10" data-szw placeholder="'+DW+'"></label><label class="tb-sz" title="'+T("Height of selected rows (px)","Tinggi baris terpilih (px)")+'">↕<input type="number" min="24" max="400" step="4" data-szh placeholder="'+DH+'"></label>'+bt("sz-reset","↺",T("Reset size of selected columns/rows","Kembalikan ukuran kolom/baris terpilih"))+"</div>"
       +'<div class="tb-g">'+bt("row+","+ "+T("Row","Baris"),T("Add row below","Tambah baris di bawah"))+bt("col+","+ "+T("Column","Kolom"),T("Add column to the right","Tambah kolom di kanan"))
       +bt("row-","− "+T("Row","Baris"),T("Delete selected rows","Hapus baris terpilih"))+bt("col-","− "+T("Column","Kolom"),T("Delete selected columns","Hapus kolom terpilih"))+"</div>"
+      +'<div class="tb-g">'+bt("xlsx","💾 "+T("Save as Excel","Simpan Excel"),T("Save this table as .xlsx in Berkas › Tabel (also downloads it)","Simpan tabel ini sebagai .xlsx di Berkas › Tabel (sekalian di-download)"))+"</div>"
       +'<span class="tb-st" role="status"></span></div>';
   }
   function grid(){
@@ -146,7 +147,44 @@
       if(o.al==="left"&&o.f!=="acc")delete o.al;if(o.f==="normal")delete o.f;if(Object.keys(o).length)cur.st[k]=o;else delete cur.st[k]}save();render()}
   function shiftSt(fn){var n={};Object.keys(cur.st||{}).forEach(function(k){var p=k.split(","),nk=fn(+p[0],+p[1]);if(nk)n[nk[0]+","+nk[1]]=cur.st[k]});cur.st=n;
     ["rh","cw"].forEach(function(key){if(!cur[key])return;var m={};Object.keys(cur[key]).forEach(function(i){var nk=key==="rh"?fn(+i,0):fn(0,+i);if(nk)m[key==="rh"?nk[0]:nk[1]]=cur[key][i]});cur[key]=m})}
+  /* ---------- simpan sebagai Excel (.xlsx) ke Berkas › Tabel ---------- */
+  function loadX(cb){if(window.__xlGaya)return cb(window.__xlGaya,true);
+    function sc(src,f){var e=document.createElement("script");e.src=src;e.onload=function(){f(true)};e.onerror=function(){f(false)};document.head.appendChild(e)}
+    var lama=window.XLSX;sc("https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js",function(ok){
+      if(ok&&window.XLSX&&window.XLSX.utils){window.__xlGaya=window.XLSX;if(lama)window.XLSX=lama;return cb(window.__xlGaya,true)}
+      if(lama)return cb(lama,false);sc("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",function(ok2){cb(ok2?window.XLSX:null,false)})})}
+  function serial(iso){var m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(iso||"");if(m)return (Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5+((+m[4]||0)*60+(+m[5]||0))/1440;
+    m=/^(\d{2}):(\d{2})$/.exec(iso||"");return m?((+m[1])*60+(+m[2]))/1440:null}
+  function hx(c){var m=/^#?([0-9a-f]{6})$/i.exec(String(c||""));return m?m[1].toUpperCase():null}
+  function bdX(v){if(!v||/transparent/.test(v))return null;var w=parseInt(v,10)||1,st=/double/.test(v)?"double":/dashed/.test(v)?"dashed":/dotted/.test(v)?"dotted":w>=2?"medium":"thin",c=(/#([0-9a-f]{6})/i.exec(v)||[])[1];return {style:st,color:{rgb:(c||"000000").toUpperCase()}}}
+  function toXlsx(){
+    flush();var b=cur,btn=host.querySelector('[data-ta="xlsx"]');if(btn)btn.disabled=true;status(T("Preparing Excel…","Menyiapkan Excel…"));
+    loadX(function(X,gaya){if(btn)btn.disabled=false;if(!X){status(T("Excel library failed to load (check internet)","Pustaka Excel gagal dimuat (cek internet)"));return}
+      var ws={},A=X.utils.encode_cell,nr=b.rows.length,nc=b.cols.length;
+      b.cols.forEach(function(col,c){var o={t:"s",v:col.h||""};if(gaya){o.s={font:{bold:true,color:hx(col.fc)?{rgb:hx(col.fc)}:undefined},fill:{patternType:"solid",fgColor:{rgb:hx(col.bg)||"D9E2F3"}},alignment:{horizontal:col.al||"left"},border:{bottom:{style:"thin",color:{rgb:"808080"}}}}}ws[A({r:0,c:c})]=o});
+      b.rows.forEach(function(row,r){for(var c=0;c<nc;c++){var v=row[c]==null?"":row[c],st=(b.st&&b.st[r+","+c])||{},f=st.f,o=null,z=null;
+        if(v!==""){
+          if(isDT(f)){var iso=PARSE[f](v),n=iso&&serial(iso);if(n!=null){o={t:"n",v:n};z=f==="date"?"dd/mm/yyyy":f==="time"?"hh:mm":"dd/mm/yyyy hh:mm"}}
+          if(!o){var nm=num(v);if(nm!=null){o={t:"n",v:nm};if(f==="acc")z='_("Rp"* #,##0_);_("Rp"* (#,##0);_("Rp"* "-"_);_(@_)'}else o={t:"s",v:String(v)}}}
+        else if(st.bg||st.bb||st.br||st.bt||st.bl)o={t:"s",v:""};
+        if(!o)continue;if(z)o.z=z;
+        if(gaya){var s={};if(z)s.numFmt=z;if(hx(st.bg))s.fill={patternType:"solid",fgColor:{rgb:hx(st.bg)}};if(hx(st.fc))s.font={color:{rgb:hx(st.fc)}};
+          var al=st.al||(f==="acc"?"right":null);if(al)s.alignment={horizontal:al};
+          var bd={};if(bdX(st.bb))bd.bottom=bdX(st.bb);if(bdX(st.br))bd.right=bdX(st.br);if(bdX(st.bt))bd.top=bdX(st.bt);if(bdX(st.bl))bd.left=bdX(st.bl);if(Object.keys(bd).length)s.border=bd;
+          if(Object.keys(s).length)o.s=s}
+        ws[A({r:r+1,c:c})]=o}});
+      ws["!ref"]="A1:"+A({r:Math.max(nr,1),c:Math.max(nc-1,0)});
+      ws["!cols"]=b.cols.map(function(_,c){return {wpx:cw(c)}});
+      if(b.rh&&Object.keys(b.rh).length){ws["!rows"]=[];Object.keys(b.rh).forEach(function(i){ws["!rows"][+i+1]={hpx:+b.rh[i]}})}
+      var nm=String(b.name||"Tabel").replace(/[\\\/:*?"<>|]+/g,"-").trim()||"Tabel",wb=X.utils.book_new();
+      X.utils.book_append_sheet(wb,ws,nm.slice(0,31).replace(/[\[\]]/g,"-")||"Sheet1");
+      var arr=X.write(wb,{bookType:"xlsx",type:"array"}),blob=new Blob([arr],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fname=nm+".xlsx";
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      status(T("Downloaded · saving to Berkas…","Di-download · menyimpan ke Berkas…"));
+      if(!window.IMP_SAVE_FILE){status(T("Downloaded","Di-download"));return}
+      window.IMP_SAVE_FILE(blob,fname,"tb:"+b.id,{id:"fld-tabel",name:"Tabel"}).then(function(ok){status(ok?T("✓ Saved to Berkas › Tabel as ","✓ Tersimpan di Berkas › Tabel sebagai ")+fname:T("Downloaded, but not saved to Berkas (check internet)","Di-download, tapi belum tersimpan ke Berkas (cek internet)"))})})}
   function act(a,btn){
+    if(a==="xlsx"){toXlsx();return}
     var R=rect();
     if(a==="new"){flush();var b=blank(T("Table ","Tabel ")+(books.length+1));books.push(b);cur=b;sel=null;try{localStorage.setItem(LS,b.id)}catch(_){}save();render();return}
     if(a==="ren"){var n=prompt(T("Table name","Nama tabel"),cur.name);if(n&&n.trim()){cur.name=n.trim().slice(0,60);save();render()}return}
