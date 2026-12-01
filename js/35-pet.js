@@ -151,6 +151,7 @@
   function cls(c,on,ms){if(!box)return;box.classList.toggle(c,on);if(on&&ms)setTimeout(function(){box&&box.classList.remove(c)},ms)}
   function say(t,ms){if(!bub)return;bub.textContent=t;bub.hidden=false;clearTimeout(sayT);sayT=setTimeout(function(){if(bub)bub.hidden=true},ms||2600)}
   function wake(silent){if(!box)return;var was=box.classList.contains("is-sleep");cls("is-sleep",false);clearTimeout(sleepT);sleepT=setTimeout(function(){cls("is-sleep",true);if(bub)bub.hidden=true},60000);if(was&&!silent)say(pick(SAY.wake),1800)}
+  window.IMP_PET_WAKE=function(){wake(true)};
   function hop(){cls("is-hop",false);void (box&&box.offsetWidth);cls("is-hop",true,700)}
   /* ---------- reaksi ---------- */
   /* mata mengikuti kursor */
