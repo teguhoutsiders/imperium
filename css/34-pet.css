@@ -139,7 +139,7 @@
 #imp-pet.is-dance .pe-shut path{transform:scaleY(-1);transform-box:fill-box;transform-origin:center}
 #imp-pet.is-beat .pe-shadow{transform:scaleX(.8)}
 #imp-pet.is-beat>.pe-body>*{animation:peBeat .22s ease-out}
-.pm-note{position:absolute;bottom:70%;font:700 19px/1 system-ui,sans-serif;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.4);animation:pmNote 1.8s ease-out forwards}
+.pm-note{position:absolute;bottom:62%;z-index:3;font:700 19px/1 system-ui,sans-serif;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.4);animation:pmNote 1.8s ease-out forwards}
 .pm-eq{position:absolute;left:18%;right:18%;bottom:-16px;height:16px;display:flex;align-items:flex-end;gap:3px;opacity:0;transition:opacity .4s}
 .pm-eq.on{opacity:.95}
 .pm-eq i{flex:1;height:100%;border-radius:2px 2px 0 0;transform-origin:bottom;transform:scaleY(.1);background:linear-gradient(to top,#3ddc84,#7ee0ff 60%,#ff7eb6);transition:transform .08s linear}
