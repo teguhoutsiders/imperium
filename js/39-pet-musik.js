@@ -9,20 +9,23 @@
 (function(){
   "use strict";
   var T=function(en,id){return document.documentElement.lang==="id"?id:en};
-  var ctx=null,an=null,src=null,stream=null,raf=0,buf=null,hist=[],lastBeat=0,mode="",quietSince=0;
+  var ctx=null,an=null,src=null,stream=null,raf=0,buf=null,hist=[],lastNote=0,lastBeat=0,mode="",quietSince=0;
   function pet(){return document.getElementById("imp-pet")}
   function eq(p){var e=p.querySelector(".pm-eq");if(!e){e=document.createElement("div");e.className="pm-eq";e.innerHTML="<i></i><i></i><i></i><i></i><i></i><i></i><i></i>";p.appendChild(e)}return e}
-  function note(p,big){var n=document.createElement("span");n.className="pm-note";n.textContent=["♪","♫","♬","♩"][Math.floor(Math.random()*4)];
-    n.style.left=(10+Math.random()*80)+"%";n.style.setProperty("--dx",((Math.random()-.5)*60).toFixed(0)+"px");n.style.setProperty("--rot",((Math.random()-.5)*50).toFixed(0)+"deg");
-    n.style.color=["#ff7eb6","#7ee0ff","#ffd36b","#9dff9a","#c39bff"][Math.floor(Math.random()*5)];if(big)n.style.fontSize="24px";p.appendChild(n);setTimeout(function(){n.remove()},1800)}
+  function note(p,big){var n=document.createElement("span");n.className="pm-note";var SY=["♪","♫","♬","♩","🎵","🎶","♪","♫"];n.textContent=SY[Math.floor(Math.random()*SY.length)];
+    var side=Math.random()<.5?-1:1;n.style.left=(side<0?(-6+Math.random()*22):(78+Math.random()*22))+"%";n.style.bottom=(35+Math.random()*45)+"%";
+    n.style.setProperty("--dx",(side*(25+Math.random()*55)).toFixed(0)+"px");n.style.fontSize=(big?30+Math.random()*8:20+Math.random()*10).toFixed(0)+"px";n.style.setProperty("--rot",((Math.random()-.5)*50).toFixed(0)+"deg");
+    n.style.color=["#ff7eb6","#7ee0ff","#ffd36b","#9dff9a","#c39bff"][Math.floor(Math.random()*5)];p.appendChild(n);setTimeout(function(){n.remove()},1800)}
   function loop(){raf=requestAnimationFrame(loop);var p=pet();if(!an)return;an.getByteFrequencyData(buf);
     var n=buf.length,bass=0,mid=0,hi=0,i;for(i=1;i<8;i++)bass+=buf[i];bass/=7;for(i=8;i<60;i++)mid+=buf[i];mid/=52;for(i=60;i<200;i++)hi+=buf[i];hi/=140;
     var lvl=(bass*.5+mid*.35+hi*.15)/255;hist.push(bass);if(hist.length>43)hist.shift();var avg=hist.reduce(function(a,b){return a+b},0)/hist.length,now=performance.now();
     var playing=lvl>.06;if(!playing){if(!quietSince)quietSince=now}else quietSince=0;
     if(!p)return;p.classList.toggle("is-dance",playing||(quietSince&&now-quietSince<1500));p.style.setProperty("--lvl",lvl.toFixed(3));
     var e=eq(p),bars=e.children,bands=[2,5,10,20,40,80,140];for(i=0;i<bars.length;i++){var v=buf[bands[i]]/255;bars[i].style.transform="scaleY("+Math.max(.08,v).toFixed(2)+")"}e.classList.toggle("on",playing);
-    if(playing&&bass>avg*1.28&&bass>110&&now-lastBeat>260){lastBeat=now;p.classList.remove("is-beat");void p.offsetWidth;p.classList.add("is-beat");if(Math.random()<.55)note(p,bass>200);
-      if(window.IMP_PET_WAKE)window.IMP_PET_WAKE()}}
+    if(playing&&bass>avg*1.28&&bass>110&&now-lastBeat>260){lastBeat=now;p.classList.remove("is-beat");void p.offsetWidth;p.classList.add("is-beat");note(p,true);note(p,false);
+      if(window.IMP_PET_WAKE)window.IMP_PET_WAKE()}
+    /* aliran not terus-menerus selama musik terdengar: makin keras musiknya, makin rapat */
+    if(playing&&now-lastNote>Math.max(120,380-lvl*700)&&p.querySelectorAll(".pm-note").length<28){lastNote=now;note(p,false)}}
   function stop(silent){cancelAnimationFrame(raf);raf=0;if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;if(src)try{src.disconnect()}catch(_){}src=null;an=null;mode="";
     var p=pet();if(p){p.classList.remove("is-dance","is-beat");var e=p.querySelector(".pm-eq");if(e)e.remove()}render();if(!silent)msg(T("Music mode stopped.","Mode musik dimatikan."))}
   function begin(s,m){stream=s;mode=m;var tr=s.getAudioTracks();if(!tr.length){s.getTracks().forEach(function(t){t.stop()});stream=null;mode="";

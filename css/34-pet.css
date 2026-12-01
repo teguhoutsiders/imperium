@@ -139,13 +139,13 @@
 #imp-pet.is-dance .pe-shut path{transform:scaleY(-1);transform-box:fill-box;transform-origin:center}
 #imp-pet.is-beat .pe-shadow{transform:scaleX(.8)}
 #imp-pet.is-beat>.pe-body>*{animation:peBeat .22s ease-out}
-.pm-note{position:absolute;bottom:62%;z-index:3;font:700 19px/1 system-ui,sans-serif;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.4);animation:pmNote 1.8s ease-out forwards}
+.pm-note{position:absolute;bottom:62%;z-index:3;font-weight:800;line-height:1;font-family:system-ui,"Segoe UI Emoji",sans-serif;pointer-events:none;text-shadow:0 0 10px currentColor,0 2px 4px rgba(0,0,0,.5);animation:pmNote 1.8s ease-out forwards}
 .pm-eq{position:absolute;left:18%;right:18%;bottom:-16px;height:16px;display:flex;align-items:flex-end;gap:3px;opacity:0;transition:opacity .4s}
 .pm-eq.on{opacity:.95}
 .pm-eq i{flex:1;height:100%;border-radius:2px 2px 0 0;transform-origin:bottom;transform:scaleY(.1);background:linear-gradient(to top,#3ddc84,#7ee0ff 60%,#ff7eb6);transition:transform .08s linear}
 @keyframes peDance{0%{transform:translateY(0) rotate(-7deg) scale(1.03,.97)}100%{transform:translateY(calc(-4px - var(--lvl,0) * 14px)) rotate(7deg) scale(.98,1.03)}}
 @keyframes peBeat{0%{scale:1.1 .9}100%{scale:1 1}}
-@keyframes pmNote{0%{opacity:0;transform:translate(0,0) scale(.6) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-70px) scale(1.15) rotate(var(--rot,0))}}
+@keyframes pmNote{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1;transform:translate(calc(var(--dx,0) * .2),-12px) scale(1.15)}50%{transform:translate(calc(var(--dx,0) * .7),-55px) scale(1) rotate(calc(var(--rot,0) * -.6))}100%{opacity:0;transform:translate(var(--dx,0),-110px) scale(.9) rotate(var(--rot,0))}}
 #pe-card .pm-box{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 #pe-card .pm-act{justify-content:flex-start;flex-wrap:wrap;gap:8px}
 #pe-card .pm-live{display:inline-flex;align-items:center;font-weight:700;color:var(--ok,#3ddc84);animation:peGlow 1.4s ease-in-out infinite}
