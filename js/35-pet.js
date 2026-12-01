@@ -143,10 +143,11 @@
       +'<div class="pe-body">'+(cust?'<img class="pe-img" alt="" draggable="false" src="'+esc(cfg.img)+'">':'<svg viewBox="0 0 100 100" aria-hidden="true">'+PETS[cfg.p].svg+'</svg>')+'</div><div class="pe-shadow"></div>';
     document.body.appendChild(box);vinylize(box.querySelector("svg"));bub=box.querySelector(".pe-bub");place();wake(true);roamStart();
     setTimeout(function(){say(pick(SAY.hi))},900)}
+  function floor(){var m=document.getElementById("mnav");if(m&&document.documentElement.classList.contains("mnav-on")){var t=m.getBoundingClientRect().top;if(t>0)return t-6}return innerHeight-4}
   function place(){if(!box)return;var w=box.offsetWidth||100,h=box.offsetHeight||100,mob=innerWidth<761;
     if(cfg.m==="hidup"){if(!box.style.left){box.style.right="auto";box.style.bottom="auto";box.style.left=(innerWidth-w-30)+"px";box.style.top=(innerHeight-h-(mob?100:30))+"px"}clampBox();return}
-    if(cfg.x==null||cfg.y==null){box.style.left="";box.style.top="";box.style.right=(mob?12:22)+"px";box.style.bottom=(mob?96:18)+"px";return}
-    var x=Math.min(Math.max(4,cfg.x*innerWidth-w/2),innerWidth-w-4),y=Math.min(Math.max(4,cfg.y*innerHeight-h/2),innerHeight-h-4);
+    if(cfg.x==null||cfg.y==null){box.style.left="";box.style.top="";box.style.right=(mob?12:22)+"px";box.style.bottom=(mob?Math.max(96,innerHeight-floor()):18)+"px";return}
+    var x=Math.min(Math.max(4,cfg.x*innerWidth-w/2),innerWidth-w-4),y=Math.min(Math.max(4,cfg.y*innerHeight-h/2),floor()-h);
     box.style.right="auto";box.style.bottom="auto";box.style.left=x+"px";box.style.top=y+"px"}
   function cls(c,on,ms){if(!box)return;box.classList.toggle(c,on);if(on&&ms)setTimeout(function(){box&&box.classList.remove(c)},ms)}
   function say(t,ms){if(!bub)return;bub.textContent=t;bub.hidden=false;clearTimeout(sayT);sayT=setTimeout(function(){if(bub)bub.hidden=true},ms||2600)}
@@ -168,15 +169,15 @@
     var now=Date.now();typeN=now-lastKey<1500?typeN+1:1;lastKey=now;if(typeN===40){say(pick(SAY.type));typeN=0}},true);
   /* melompat & menyapa saat ganti menu */
   function menuName(){var h=(location.hash||"#overview").slice(1),a=document.querySelector('.nav a[data-tab="'+h+'"] .ni');return a?a.textContent.trim():""}
-  addEventListener("hashchange",function(){if(!box)return;wake();hop();var n=menuName();if(n)setTimeout(function(){say("→ "+n,1700)},120);
+  addEventListener("hashchange",function(){if(!box)return;setTimeout(function(){if(cfg.m==="hidup")clampBox();else place()},120);wake();hop();var n=menuName();if(n)setTimeout(function(){say("→ "+n,1700)},120);
     var h=(location.hash||"").slice(1);if(h==="english"||h==="ielts")setTimeout(function(){say(pick(SAY.study),2000)},1900);
     if(cfg.m==="hidup"){var a=document.querySelector('.nav a[data-tab="'+h+'"]');if(a&&a.offsetParent&&innerWidth>=761){goNear(a.getBoundingClientRect(),420,true);clearTimeout(roamT);roamT=setTimeout(roamStep,3200)}}});
   /* ---------- mode hidup: berkeliaran di jendela Imperium ---------- */
   var roamT=0,lastSeek=0,walkT=0;
   function clampBox(){if(!box)return;var w=box.offsetWidth,h=box.offsetHeight,x=parseFloat(box.style.left)||0,y=parseFloat(box.style.top)||0;
-    box.style.left=Math.min(Math.max(4,x),innerWidth-w-4)+"px";box.style.top=Math.min(Math.max(4,y),innerHeight-h-4)+"px"}
+    box.style.left=Math.min(Math.max(4,x),innerWidth-w-4)+"px";box.style.top=Math.min(Math.max(4,y),floor()-h)+"px"}
   function moveTo(x,y,speed){if(!box||drag)return;var w=box.offsetWidth,h=box.offsetHeight,mob=innerWidth<761;
-    x=Math.min(Math.max(6,x),innerWidth-w-6);y=Math.min(Math.max(40,y),innerHeight-h-(mob?96:8));
+    x=Math.min(Math.max(6,x),innerWidth-w-6);y=Math.min(Math.max(40,y),floor()-h-(mob?4:4));
     var x0=parseFloat(box.style.left)||x,y0=parseFloat(box.style.top)||y,d=Math.hypot(x-x0,y-y0);if(d<4)return;
     var ms=Math.max(350,d/(speed||140)*1000);if(!box.classList.contains("pe-custom"))box.classList.toggle("pe-flip",x<x0);
     box.style.setProperty("transition","left "+ms+"ms ease-in-out, top "+ms+"ms ease-in-out","important");box.style.left=x+"px";box.style.top=y+"px";
@@ -192,7 +193,7 @@
     for(var i=0;i<5;i++)for(var j=0;j<3;j++){if(busyAt(x+w*(.12+.19*i),y+h*(.15+.35*j)))n++}
     box.style.pointerEvents=pe;return n}
   function freeSpot(cands){var best=null,bh=99;for(var i=0;i<cands.length;i++){var c=cands[i],w=box.offsetWidth,h=box.offsetHeight,mob=innerWidth<761;
-      c.x=Math.min(Math.max(6,c.x),innerWidth-w-6);c.y=Math.min(Math.max(40,c.y),innerHeight-h-(mob?96:8));var n=hits(c.x,c.y);if(n===0)return c;if(n<bh){bh=n;best=c}}return best}
+      c.x=Math.min(Math.max(6,c.x),innerWidth-w-6);c.y=Math.min(Math.max(40,c.y),floor()-h-4);var n=hits(c.x,c.y);if(n===0)return c;if(n<bh){bh=n;best=c}}return best}
   /* mendekati elemen (kotak ketik, tombol, menu) di sisi yang kosong */
   function goNear(r,speed,left){if(!box)return;var w=box.offsetWidth,h=box.offsetHeight;
     var c=left?[{x:r.right+8,y:r.top+r.height/2-h/2}]:[{x:r.right+8,y:r.top+r.height/2-h/2},{x:r.right-w*.2,y:r.top-h-4},{x:r.right-w*.2,y:r.bottom+4},{x:r.left-w-8,y:r.top+r.height/2-h/2},{x:r.left,y:r.top-h-4},{x:r.left,y:r.bottom+4}];

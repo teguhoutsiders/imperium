@@ -107,6 +107,10 @@
   addEventListener("imp-lang",function(){var c=document.getElementById("ovl-card");if(c){c.remove();build()}});
   addEventListener("hashchange",function(){if((location.hash||"")==="#pengaturan")build();setTimeout(apply,30)});
   MQ.addEventListener("change",apply);addEventListener("resize",function(){if(rowsNeeded()>ROWS)apply()});
-  function start(){build();var g=ov();if(g)new MutationObserver(function(){if(!drag&&!busy)apply()}).observe(g,{childList:true});apply()}
+  /* kartu digambar ulang beruntun (mis. dua kali render cepat) bisa lolos saat busy → posisi hilang & kartu bertumpuk.
+     Cek ulang sesudahnya: kalau ada kartu tanpa posisi, pasang lagi. */
+  function stale(){var g=ov();if(!g||!MQ.matches)return false;return Array.prototype.some.call(g.querySelectorAll(":scope>.ovc[data-a]"),function(c){return !c.hidden&&L.pos[c.dataset.a]&&!c.style.getPropertyValue("grid-row")})}
+  var fixT=0;function recheck(){clearTimeout(fixT);fixT=setTimeout(function(){if(!drag&&stale())apply()},16)}
+  function start(){build();var g=ov();if(g)new MutationObserver(function(){if(!drag&&!busy)apply();recheck()}).observe(g,{childList:true});apply();recheck()}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

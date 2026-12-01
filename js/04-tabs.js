@@ -1840,7 +1840,7 @@
           +kv(done?"Finished":"Target",tgt)
           +kv("Tasks",'<span class="mono">'+(mine.length?(done?mine.length:open+' / '+mine.length):'—')+'</span>')
           +kv("Budget",bud?money(bud):'—')
-          +kv("Spent",spent?money(spent):'—')
+          +kv("Spent",spent?'<span class="neg spent">'+money(spent)+'</span>':'—')
           +kv("Remaining",'<span class="'+(bud&&rest<0?'neg':'')+'">'+(bud?money(rest,rest<0):'—')+'</span>')
           +'</div>'
           +(warn.length?'<div class="pills pdet-warn">'+warn.join("")+'</div>':'')
@@ -1859,7 +1859,7 @@
       const tot=list.reduce((a,p)=>{const x=stat(p);a.b+=x.bud;a.s+=x.spent;return a},{b:0,s:0});
       const head='<tr><th>Project</th><th class="r">'+(done?'Finished':'Status')+'</th></tr>';
       const rest=tot.b-tot.s;
-      const foot=tot.b||tot.s?'<p class="hint ptbl-tot">Budget '+(tot.b?money(tot.b):'—')+' · Spent '+(tot.s?money(tot.s):'—')+(tot.b?' · Remaining <span class="'+(rest<0?'neg':'')+'">'+money(rest,rest<0)+'</span>':'')+'</p>':'';
+      const foot=tot.b||tot.s?'<p class="hint ptbl-tot">Budget '+(tot.b?money(tot.b):'—')+' · Spent '+(tot.s?'<span class="neg spent">'+money(tot.s)+'</span>':'—')+(tot.b?' · Remaining <span class="'+(rest<0?'neg':'')+'">'+money(rest,rest<0)+'</span>':'')+'</p>':'';
       return '<section class="ptbl-sec"><div class="ptbl-h"><h3>'+title+'</h3><span class="count">'+list.length+'</span></div><div class="ptbl-wrap"><table class="ptbl ptbl-slim"><thead>'+head+'</thead><tbody>'+list.map(p=>row(p,done)).join("")+'</tbody></table></div>'+foot+'</section>';
     }
     const act=ps.filter(p=>p.status!=="Selesai"),fin=ps.filter(p=>p.status==="Selesai");

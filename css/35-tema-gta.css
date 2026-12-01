@@ -121,7 +121,8 @@
 :root[data-ui="gta"] .ea-b:not(.on){color:#d5ddd8!important;opacity:1!important}
 :root[data-ui="gta"] .main :is(.ptbl-wrap,.list,.ovc,.setcard,.empty) .hint{color:#b9c4bd!important}
 :root[data-ui="gta"] :is(.ea-seg,.ea-in){background:rgba(20,24,22,.9)!important;border-color:rgba(255,255,255,.14)!important}
-:root[data-ui="gta"] .ra-host.ra-open>.row-actions{background:#141917!important;border-color:rgba(255,255,255,.14)!important;--ink:#eef3ef}
+:root[data-ui="gta"] .ra-pop{background:#141917;border-color:rgba(255,255,255,.14);--ink:#eef3ef;font-family:inherit}
+:root[data-ui="gta"] .ra-pop .ra-item{text-transform:uppercase;letter-spacing:.03em}
 /* tab aktif sidebar: warna padat sesuai ketinggian langit (dihitung js/36), sudut cekung senada */
 @media (min-width:1000px){
   :root[data-ui="gta"] .side .nav a[aria-current="page"]{background:var(--gta-tab,#b9d2c2)!important;background-image:none!important}
