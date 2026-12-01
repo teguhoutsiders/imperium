@@ -24,9 +24,9 @@
   let downloads=null;
 
   /* ---------- tabs ---------- */
-  const TABS=["overview","english","ielts","tugas","calendar","proyek","dreams","files","notes","masa-aktif","akun","record","aset","hutang","budget","kategori","excel","tabel","pengaturan","info","insights","career","ventures"];
+  const TABS=["overview","english","ielts","tugas","calendar","proyek","dreams","files","notes","masa-aktif","akun","record","aset","hutang","budget","kategori","excel","tabel","pengaturan","info","insights","ventures"];
   const isMob=()=>matchMedia("(max-width:760px)").matches;
-  const GROUPS={plan:["tugas","masa-aktif","calendar","proyek","dreams"],money:["akun","record","aset","hutang","budget","insights","ventures","kategori"],life:["english","ielts","career"],lib:["notes","files","excel","tabel"]};
+  const GROUPS={plan:["tugas","masa-aktif","calendar","proyek","dreams"],money:["akun","record","aset","hutang","budget","insights","ventures","kategori"],life:["english","ielts"],lib:["notes","files","excel","tabel"]};
   const groupOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t))||null;
   function syncGroupCounts(){
     document.querySelectorAll("[data-gc]").forEach(el=>{

@@ -111,7 +111,7 @@
   function reminders(){
     const t0=today(),r=[];
     byKind("task").forEach(t=>{if(isRoutine(t)||t.done||!t.due)return;const n=diffD(t.due,t0);if(n<=0)r.push({k:"t-"+t.id,lv:n<0?"crit":"warn",tab:"tugas",txt:(n<0?T("Overdue: ","Terlambat: "):T("Due today: ","Jatuh tempo hari ini: "))+t.title})});
-    byKind("job").forEach(j=>{if(!j.follow||["rejected","accepted","withdrawn"].includes(j.status))return;const n=diffD(j.follow,t0);if(n<=0)r.push({k:"j-"+j.id+j.follow,lv:n<0?"crit":"warn",tab:"career",txt:T("Follow up ","Follow-up ")+(j.company||"")+(j.role?" · "+j.role:"")+(n<0?" ("+relD(j.follow)+")":"")})});
+    [].forEach(j=>{if(!j.follow||["rejected","accepted","withdrawn"].includes(j.status))return;const n=diffD(j.follow,t0);if(n<=0)r.push({k:"j-"+j.id+j.follow,lv:n<0?"crit":"warn",tab:"career",txt:T("Follow up ","Follow-up ")+(j.company||"")+(j.role?" · "+j.role:"")+(n<0?" ("+relD(j.follow)+")":"")})});
     byKind("sub").forEach(s=>{if(s.mode==="up"||!s.end)return;const n=diffD(s.end,t0);if(n>=0&&n<=7)r.push({k:"s-"+s.id+s.end,lv:n<=2?"warn":"info",tab:"masa-aktif",txt:(s.name||"")+" "+T("ends ","berakhir ")+relD(s.end)})});
     const ym=t0.slice(0,7);
     byKind("fin").forEach(f=>{if(f.type!=="liabilitas"||!(f.dueDay>0))return;const paid=items.some(x=>x.kind==="pay"&&x.liab===f.id&&(x.date||"").slice(0,7)===ym);if(paid)return;
@@ -266,7 +266,7 @@
       case "dream":if(has(i.title,i.why))add(T("Dream","Impian"),"dreams",i.title,i.year||"");break;
       case "note":if(has(i.title,i.body))add(T("Note","Catatan"),"notes",i.title||String(i.body||"").slice(0,60),String(i.body||"").slice(0,80),i.id);break;
       case "link":if(has(i.title,i.url))add("Link","overview",i.title,i.url);break;
-      case "job":if(has(i.company,i.role,i.notes))add(T("Application","Lamaran"),"career",i.company,(i.role||"")+" · "+jst(i.status));break;
+      case "job":if(false)add(T("Application","Lamaran"),"career",i.company,(i.role||"")+" · "+jst(i.status));break;
       case "venture":if(has(i.name,i.desc))add(T("Venture","Usaha"),"ventures",i.name,"",i.id);break;
       case "fin":if(i.type==="transaksi"&&has(i.name,i.note))add("Record","record",i.name||"—",(i.dir==="in"?"+":"−")+rp(i.amount).replace("−","")+" · "+fmtD(i.date));else if(i.type&&i.type!=="transaksi"&&i.type!=="transfer"&&has(i.name,i.sym,i.group,i.note))add(i.type==="aset"?T("Asset","Aset"):T("Liability","Kewajiban"),i.type==="aset"?"aset":"hutang",i.name+(i.sym?" · "+i.sym:""),rp(i.amount));break;
       case "sub":if(has(i.name,i.note))add("Lead time","masa-aktif",i.name,i.end?fmtD(i.end):"");break;
@@ -282,7 +282,6 @@
       const m=/^(\d[\d.,]*)\s*(rb|k|jt|ribu|juta)?\s+(.+)$/i.exec(t)||/^(.+?)\s+(\d[\d.,]*)\s*(rb|k|jt|ribu|juta)?$/i.exec(t);
       if(m){let amt,desc;if(/^\d/.test(m[1])){amt=num(m[1]);desc=m[3];if(/^(rb|k|ribu)$/i.test(m[2]||""))amt*=1e3;if(/^(jt|juta)$/i.test(m[2]||""))amt*=1e6}else{desc=m[1];amt=num(m[2]);if(/^(rb|k|ribu)$/i.test(m[3]||""))amt*=1e3;if(/^(jt|juta)$/i.test(m[3]||""))amt*=1e6}
         if(amt>0)cmds.push({cmd:"exp",amt,desc,title:T("Record expense: ","Catat pengeluaran: ")+rp(amt)+" · "+desc,icon:"Rp"})}
-      cmds.push({cmd:"job",title:T("New application: ","Lamaran baru: ")+t,icon:"💼"});
     }
     const ex=cmds.findIndex(c=>c.cmd==="exp");if(ex>0)cmds.unshift(cmds.splice(ex,1)[0]);
     return cmds;

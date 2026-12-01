@@ -51,17 +51,6 @@
   #mnav-sub .mns-t{font:600 12.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #mnav-sub .mns-txt .mn-c{position:static;margin-left:2px;box-shadow:none}
 
-  /* tingkat 2½: Basic English | IELTS (ikon + teks) */
-  :root.mnav-on.mnav-sub.mnav-seg{--navh:176px}
-  :root.mnav-on.mnav-sub.mnav-seg.mnav-l3{--navh:216px}
-  .mnav-on.mnav-seg .ea-bar{display:none!important}
-  #mnav-seg{flex:none;border-bottom:1px solid var(--line);margin:0 -6px;padding:0 8px}
-  #mnav-seg[hidden]{display:none}
-  #mnav-seg .mse-in{display:flex;gap:6px;height:44px;align-items:center;animation:mnUp .25s ease}
-  #mnav-seg .mse-i{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;height:32px;border-radius:99px;color:var(--muted);text-decoration:none;font:600 12.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
-  #mnav-seg .mse-i .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  #mnav-seg .mse-i.on{background:color-mix(in srgb,var(--gc,var(--accent)) 16%,transparent);color:var(--gc,var(--accent))}
-  #mnav-seg .mse-i span{overflow:hidden;text-overflow:ellipsis}
   #mnav-sub{flex:none;border-bottom:1px solid var(--line);margin:0 -6px;padding:0 6px}
   #mnav-sub[hidden]{display:none}
   #mnav-sub .mns-in{display:flex;height:var(--mn-sub);align-items:center;overflow-x:auto;scrollbar-width:none;animation:mnUp .25s ease}
@@ -88,7 +77,7 @@
   #mnav-l3 .ml3-i:active{background:var(--sunk,rgba(0,0,0,.05))}
   @keyframes mnUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-  @media (prefers-reduced-motion:reduce){#mnav .mn-ind{transition:none}#mnav .mn-ball.pop,#mnav-sub .mns-in,#mnav-seg .mse-in,#mnav-l3 .ml3-in{animation:none}}
+  @media (prefers-reduced-motion:reduce){#mnav .mn-ind{transition:none}#mnav .mn-ball.pop,#mnav-sub .mns-in,#mnav-l3 .ml3-in{animation:none}}
   :root[data-anim="off"] #mnav .mn-ind{transition:none}
   :root[data-anim="off"] #mnav .mn-ball.pop,:root[data-anim="off"] #mnav-sub .mns-in,#mnav-l3 .ml3-in{animation:none}
 }

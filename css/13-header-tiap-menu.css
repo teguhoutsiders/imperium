@@ -81,3 +81,7 @@
 .tb-t input.acc.neg{color:var(--crit)}
 .tb-hint{margin:0;font-size:12.5px}
 @media (max-width:760px){.tb-g{border-right:0;padding-right:0}.tb-bar{gap:4px}.tb-wrap{max-height:none}.tb-t input{font-size:16px}}
+/* Ringkasan: keterangan di bawah judul diganti hari & tanggal (HP); di laptop tanggal sudah ada di sidebar */
+.vt-sub.vt-date{font-weight:650;color:var(--ink);opacity:.85;font-size:13.5px}
+@media (min-width:761px){.vt-sub.vt-date{display:none!important}}
+@media (max-width:760px){#tab-overview .ov-top .ov-date-m{display:none!important}}

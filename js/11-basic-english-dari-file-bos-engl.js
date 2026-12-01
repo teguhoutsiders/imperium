@@ -151,8 +151,6 @@
       isi.innerHTML = '<div class="kartu" style="--tw:' + r.t[2] + '"><div class="be-tier"><div class="be-emb">' + r.t[3] + '</div><div class="tumbuh"><div class="met">Tier kamu sekarang</div><div class="be-tn">' + r.nama + '</div>' +
           '<div class="be-xp">' + h.xp.toLocaleString("id-ID") + " XP" + (r.lanjut ? " · " + r.sisa + " XP lagi ke <b>" + r.lanjut + "</b>" : " · tier tertinggi!") + '</div><div class="bar" style="margin-top:6px;height:9px"><i style="width:' + r.pct + "%;background:" + r.t[2] + '"></i></div></div></div>' +
           '<div class="met">🎯 Misi berikutnya: ' + misi + ".</div></div>" +
-        '<div class="kartu"><b>Bank soal grammar</b><div class="met">Putaran saat ini: soal yang sudah pernah keluar di Latihan Soal. Setelah semua keluar, putaran diulang dengan urutan acak baru.</div>' +
-          [["dasar", "Dasar"], ["menengah", "Menengah"], ["lanjut", "Lanjut & IELTS"]].map(function (l) { var tot = bankLevel(l[0]).length, sdh = tot - sisaBaru(l[0]); return '<div style="margin-top:8px"><div class="met" style="display:flex;justify-content:space-between"><span>' + l[1] + "</span><span>" + sdh + " / " + tot + ' soal</span></div><div class="bar"><i style="width:' + (tot ? sdh / tot * 100 : 0) + '%"></i></div></div>'; }).join("") + "</div>" +
         '<div class="kartu"><b>Penilaian belajar</b><div class="stat3"><div><span>Topik dipahami</span><b>' + h.paham + " / " + semuaTopik.length + "</b></div><div><span>Soal dikerjakan</span><b>" + S.soal + "</b></div><div><span>Akurasi jawaban</span><b" + (S.soal ? ' style="color:' + (ak >= 80 ? "#5cc08c" : ak >= 60 ? "#e3a84a" : "#f07a70") + '"' : "") + ">" + (S.soal ? ak + "%" : "-") + "</b></div>" +
           "<div><span>Latihan selesai</span><b>" + S.sesi + "</b></div><div><span>Belajar beruntun</span><b>" + br + " hari</b></div><div><span>Hari aktif total</span><b>" + S.hari.length + "</b></div><div><span>Tes Level terbaik</span><b>" + (S.tes ? S.tesTerbaik + " / 15" : "-") + "</b></div></div></div>" +
         '<div class="kartu"><b>Asal XP</b><ul>' + h.rinci.map(function (x) { return '<li class="fb-i"><span>' + x[0] + '</span><div class="tumbuh">' + x[1] + ' <span class="met">· ' + x[2] + " × " + x[3] + " XP</span></div><b>" + (x[2] * x[3]).toLocaleString("id-ID") + "</b></li>"; }).join("") + "</ul></div>" +
@@ -212,8 +210,8 @@
     }
     function lihatTingkat(lv) { return function (isi) {
       var paham = lv.topik.filter(function (t) { return pg[t.id]; }).length; isi.classList.add("be-tingkat");
-      isi.innerHTML = '<div class="met">Kemajuan: <b>' + paham + " / " + lv.topik.length + "</b> topik sudah dipahami</div><div class=\"bar\"><i style=\"width:" + (paham / lv.topik.length * 100) + '%"></i></div>' +
-        '<div class="be-latih"><span>📝 Bank soal tingkat ini: <b>' + bankLevel(lv.id).length + '</b> soal · ' + sisaBaru(lv.id) + ' belum pernah keluar</span><button type="button" class="fb-b" data-latih="' + lv.id + '">Latihan soal tingkat ini</button></div>' +
+      /* bilah kemajuan & ajakan bank soal per tingkat dihapus (Teguh 2026-12-01): latihan soal sudah punya menu sendiri */
+      isi.innerHTML =
         lv.topik.map(function (t) {
           var no = 0, kapan = (t.aturan || []).filter(function (a) { return /^(Dipakai|Kata penanda|Penanda)/.test(a); }), atur = (t.aturan || []).filter(function (a) { return kapan.indexOf(a) < 0; });
           var grup = { "+": [], "-": [], "?": [] }; (t.contoh || []).forEach(function (c) { grup[jenisKal(c[0])].push(c); });

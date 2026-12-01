@@ -3,7 +3,7 @@
   function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
   var day=ymd(new Date());
   window.IMP_SET_DATE=function(){var t=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    ["ov-date","ov-date-m"].forEach(function(id){var e=document.getElementById(id);if(e&&e.dataset.d!==t){e.dataset.d=t;e.textContent=t}})};
+    ["ov-date","ov-date-m"].forEach(function(id){var e=document.getElementById(id);if(e&&e.dataset.d!==t){e.dataset.d=t;e.textContent=t}});var sb=document.getElementById("vt-sub");if(sb&&sb.classList.contains("vt-date")&&window.IMP_DATE_STR)sb.textContent=window.IMP_DATE_STR()};
   window.IMP_SET_DATE();
   function dayCheck(){var d=ymd(new Date());if(d!==day){day=d;window.IMP_SET_DATE();try{window.IMP_REFRESH&&window.IMP_REFRESH()}catch(_){}}}
   setInterval(dayCheck,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)dayCheck()});window.addEventListener("focus",dayCheck);

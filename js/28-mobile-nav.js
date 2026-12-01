@@ -6,7 +6,7 @@
   "use strict";
   var MQ=matchMedia("(max-width:760px)");
   var SKIP=["pengaturan","info"]; /* di HP pindah ke tombol roda gigi di kanan atas */
-  var bar,row,seg,segsig="",l3,l3sig="",ind,last={},built="";
+  var bar,row,l3,l3sig="",ind,last={},built="";
   function nav(){return document.querySelector("#side .nav")||document.querySelector(".nav")}
   function shown(el){if(!el||el.hidden)return false;var p=el;while(p&&p!==document.body){if(p.hidden&&!p.classList.contains("nsub"))return false;p=p.parentElement}var cs=getComputedStyle(el);return cs.display!=="none"}
   function cur(){var h=(location.hash||"").slice(1).split("?")[0];if(h==="stopwatch")h="calendar";var n=nav();return n&&n.querySelector('a[data-tab="'+h+'"]')?h:"overview"}
@@ -35,8 +35,8 @@
   function ensure(){
     if(bar)return;
     bar=document.createElement("nav");bar.id="mnav";bar.setAttribute("aria-label","Menu");
-    bar.innerHTML='<div id="mnav-l3" role="tablist" hidden></div><div id="mnav-seg" role="tablist" hidden></div><div id="mnav-sub" role="navigation" hidden></div><div class="mn-items"><span class="mn-ind" aria-hidden="true" hidden><span class="mn-ball"></span></span><div class="mn-row"></div></div>';
-    row=bar.querySelector("#mnav-sub");l3=bar.querySelector("#mnav-l3");seg=bar.querySelector("#mnav-seg");
+    bar.innerHTML='<div id="mnav-l3" role="tablist" hidden></div><div id="mnav-sub" role="navigation" hidden></div><div class="mn-items"><span class="mn-ind" aria-hidden="true" hidden><span class="mn-ball"></span></span><div class="mn-row"></div></div>';
+    row=bar.querySelector("#mnav-sub");l3=bar.querySelector("#mnav-l3");
     l3.addEventListener("click",function(e){var b=e.target.closest("[data-l3]");if(!b)return;e.preventDefault();e.stopPropagation();var src=l3src();if(!src)return;var t=src.items[+b.dataset.l3];if(t)t.click();setTimeout(renderL3,30)});
     document.body.appendChild(bar);
     ind=bar.querySelector(".mn-ind");
@@ -81,25 +81,10 @@
     /* submenu di atas bar */
     if(grp){
       var vs=grp.subs.filter(function(x){return !x.hide}),tx=vs.length<=2;
-      row.innerHTML='<div class="mns-in'+(tx?" mns-txt":"")+'">'+vs.map(function(s){var on=s.tab===c||(c==="ielts"&&s.tab==="english");return '<a href="#'+esc(s.tab)+'" class="mns-i'+(on?" on":"")+'" data-go="'+esc(s.tab)+'"'+(on?' aria-current="page"':"")+(s.c?' style="--ic:'+esc(s.c)+'"':"")+' aria-label="'+esc(s.name)+'" title="'+esc(s.name)+'">'+s.icon+(tx?'<span class="mns-t">'+esc(s.name)+'</span>':"")+badge(s.count)+"</a>"}).join("")+"</div>";
+      row.innerHTML='<div class="mns-in'+(tx?" mns-txt":"")+'">'+vs.map(function(s){var on=s.tab===c;return '<a href="#'+esc(s.tab)+'" class="mns-i'+(on?" on":"")+'" data-go="'+esc(s.tab)+'"'+(on?' aria-current="page"':"")+(s.c?' style="--ic:'+esc(s.c)+'"':"")+' aria-label="'+esc(s.name)+'" title="'+esc(s.name)+'">'+s.icon+(tx?'<span class="mns-t">'+esc(s.name)+'</span>':"")+badge(s.count)+"</a>"}).join("")+"</div>";
       row.setAttribute("aria-label",grp.name);row.hidden=false;document.documentElement.classList.add("mnav-sub");
       var a=row.querySelector(".mns-i.on");if(a)try{a.scrollIntoView({block:"nearest",inline:"center"})}catch(_){}
     }else{row.hidden=true;row.innerHTML="";document.documentElement.classList.remove("mnav-sub")}
-  }
-
-  /* ---------- tingkat 2½: Basic English | IELTS (English Academy) ---------- */
-  var SEG={english:1,ielts:1};
-  var SEGI={
-    english:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h5"/></svg>',
-    ielts:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.8 7 22l5-3 5 3-1.5-8.2"/></svg>'};
-  function renderSeg(){
-    if(!seg)return;var c=cur(),src=MQ.matches&&SEG[c]?document.querySelectorAll("#tab-"+c+" .ea-seg .ea-b"):null;
-    if(!src||!src.length){if(!seg.hidden){seg.hidden=true;seg.innerHTML="";segsig=""}document.documentElement.classList.remove("mnav-seg");return}
-    var data=Array.prototype.map.call(src,function(b){var t=(b.getAttribute("href")||"").slice(1),n=b.querySelector(".ea-t b");return [t,n?n.textContent.trim():t]});
-    var sig=JSON.stringify(data)+c;document.documentElement.classList.add("mnav-seg");seg.hidden=false;
-    if(sig===segsig)return;segsig=sig;
-    var lb=document.querySelector("#tab-"+c+" .ea-seg");seg.setAttribute("aria-label",lb?lb.getAttribute("aria-label")||"":"");
-    seg.innerHTML='<div class="mse-in">'+data.map(function(d){var on=d[0]===c;return '<a role="tab" href="#'+esc(d[0])+'" class="mse-i'+(on?" on":"")+'" data-go="'+esc(d[0])+'" aria-selected="'+on+'"'+(on?' aria-current="page"':"")+'>'+(SEGI[d[0]]||"")+'<span>'+esc(d[1])+"</span></a>"}).join("")+"</div>";
   }
 
   /* ---------- tingkat ketiga: tab di dalam halaman (Basic English, IELTS) ---------- */
@@ -124,12 +109,12 @@
   }
   var l3t=null;function l3soon(){clearTimeout(l3t);l3t=setTimeout(renderL3,40)}
   function watchL3(){["tab-english","tab-ielts"].forEach(function(id){var p=document.getElementById(id);if(p)new MutationObserver(l3soon).observe(p,{subtree:true,childList:true,attributes:true,attributeFilter:["class","aria-pressed","hidden"]})})}
-  var t=null;function soon(){clearTimeout(t);t=setTimeout(function(){render();renderSeg();renderL3()},40)}
+  var t=null;function soon(){clearTimeout(t);t=setTimeout(function(){render();renderL3()},40)}
   addEventListener("hashchange",soon);
   addEventListener("imp-lang",function(){built="";soon()});
   addEventListener("resize",soon);
   if(MQ.addEventListener)MQ.addEventListener("change",function(){built="";soon()});
   function watch(){var n=nav();if(!n)return;new MutationObserver(soon).observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","data-s"]})}
-  function start(){watch();watchL3();render();renderSeg();setTimeout(renderSeg,300);setTimeout(render,600);setTimeout(render,2000)}
+  function start(){watch();watchL3();render();setTimeout(render,600);setTimeout(render,2000)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

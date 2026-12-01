@@ -42,10 +42,13 @@
     var tools=document.createElement("div");tools.className="vt-tools";tools.id="vt-tools";
     var ref=document.getElementById("sync-top");tb.insertBefore(tools,ref||null);
   }
+  window.IMP_DATE_STR=function(){return new Date().toLocaleDateString(document.documentElement.lang==="id"?"id-ID":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
   function header(){
     var t=cur(),g=grpOf(t),gn=g&&document.querySelector('.ngrp[data-ng="'+g+'"] .ng-btn'),cr=document.getElementById("vt-crumb"),sb=document.getElementById("vt-sub");
     if(cr){cr.innerHTML=gn?esc(lbl(gn))+' <span aria-hidden="true">›</span>':"";cr.hidden=!gn}
-    var d=DESC[t];if(sb){sb.textContent=d?T(d[0],d[1]):"";sb.hidden=!d}
+    /* keterangan di bawah judul dihapus (Teguh 2026-12-01); di Ringkasan diganti hari & tanggal */
+    if(sb){var dt="";if(t==="overview")dt=window.IMP_DATE_STR()
+      sb.textContent=dt;sb.hidden=!dt;sb.classList.toggle("vt-date",!!dt)}
     var tools=document.getElementById("vt-tools");if(tools){var on=t==="english"||t==="ielts";tools.hidden=!on;if(on)swMount(tools)}
     document.documentElement.setAttribute("data-cur-tab",t);
   }

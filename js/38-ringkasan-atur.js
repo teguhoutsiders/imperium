@@ -14,7 +14,7 @@
     dreams:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',notes:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     files:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',english:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     career:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'};
-  var EXTRA=[["aset","Assets","Aset"],["akun","Accounts","Account"],["hutang","Liabilities","Liabilities"],["record","Records","Record"],["tugas","Tasks","Tugas"],["dreams","Dreams","Impian"],["notes","Notes","Catatan"],["files","Files","Berkas"],["english","English Academy","English Academy"],["career","Career","Karier"]];
+  var EXTRA=[["aset","Assets","Aset"],["akun","Accounts","Account"],["hutang","Liabilities","Liabilities"],["record","Records","Record"],["tugas","Tasks","Tugas"],["dreams","Dreams","Impian"],["notes","Notes","Catatan"],["files","Files","Berkas"],["english","English Academy","English Academy"]];
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function navName(tab,fb){var a=document.querySelector('.nav a[data-tab="'+tab+'"] .ni');return a?a.textContent.trim():fb}
   function kpi(k,v){return '<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+"</div></div>"}
