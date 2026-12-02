@@ -84,7 +84,7 @@
    Aturan dasarnya: teks yang langsung di atas langit terang = gelap tegas tanpa bayangan;
    teks di dalam permukaan gelap (kartu, kotak isian, tombol, chip, menu bawah HP) = terang. */
 :root[data-ui="gta"] .main{--ink:#13221a;--muted:#2c3d33;color:#13221a;text-shadow:none!important}
-:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,
+:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,.mlock-f,
   input,select,textarea,button,.chip,.kpi,.app,.cal-head,.cal,.cal-legend,.be-latih,.be-kotak,.ea-bar,.fb-tab,.filters .chip,.mo2-it,.ml-ed,.pe-bub,.fx-cd,.cdw,.timer-bar,#cd-bar,.los .card,.los-card,.note-card,.ncard,.ftile,.crumb-bar,.fsort select,.sw-laps,.xl-host,#xl-host){
   --ink:#eef3ef;--muted:#b9c4bd;color:var(--ink)}
 :root[data-ui="gta"] .main :is(h1,h2,h3,h4,.formtitle,.set-h,.ov-sub,.group>h4){text-shadow:none}
@@ -180,7 +180,7 @@
    Penyebab: --kp-muted/--kp-fg/--kp-line di #tab-english dihitung SEKALI di sana (warna gelap untuk langit terang),
    lalu diwarisi ke dalam kartu gelap sehingga catatan rumus, header tabel, dan keterangan nyaris tak terbaca.
    Perbaikan: di dalam permukaan gelap, set ulang semua token itu ke versi terang. */
-:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,.be-latih,.be-kotak,.fb-tab,.xl-host,#xl-host,.fb li.fb-i,.fb .stat3>div,.fb .stat div){
+:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,.be-latih,.be-kotak,.fb-tab,.mlock-f,.xl-host,#xl-host,.fb li.fb-i,.fb .stat3>div,.fb .stat div){
   --kp-fg:#eef3ef;--kp-muted:#c3cdc6;--kp-line:rgba(255,255,255,.22);
   --ok:#5CC08C;--ok-soft:#173326;--warn:#E3A84A;--warn-soft:#3A2C12;--crit:#F07A70;--crit-soft:#3D1C1A;--accent-soft:#1d3a52}
 :root[data-ui="gta"] .main .fb :is(.met,.rm-c,.rm-tab th,.fb-simpan,details summary,.kosong){color:#c3cdc6}
@@ -201,3 +201,15 @@
   :root[data-ui="gta"] .main #tab-english .fb-tab{background:rgba(20,24,22,.96)!important}
 }
 :root[data-ui="gta"] .main :is(.tb-sh-n,.pe-mini){color:#eef3ef}
+
+/* ==== Layar kunci menu (Teguh 2026-12-02): kartu gelap, jadi judul/keterangan/centang harus terang ==== */
+:root[data-ui="gta"] .main .mlock-f{background:rgba(20,24,22,.94)}
+:root[data-ui="gta"] .main .mlock-f h3{color:#fff!important;text-shadow:none!important}
+:root[data-ui="gta"] .main .mlock-f :is(.hint,.mlock-show):not(#_a):not(#_b){color:#dbe4de!important;text-shadow:none!important;font-weight:500}
+:root[data-ui="gta"] .main .mlock-f .mlock-msg{color:#ff8a80!important}
+
+/* ==== Kotak/popup/form gelap lain di tema GTA (Teguh 2026-12-02): teks ikut terang ====
+   Hasil sapuan: kelas-kelas ini berlatar gelap tapi mewarisi warna teks gelap untuk langit terang. */
+:root[data-ui="gta"] :is(.fv-box,.fv-body,.lpal-in,.lm-form,.lm-bar,.los-form,.los-job,.lnc-c,.tb-pop,.ra-pop,.bt-pick,.mo-row,.lt-opt,.pkv,.z-row,.z-unit,.calc-bar,.cd-track,.ml-ed,.swm,.sw-mode,.vsw,.uipv,.nimg,.thumb,.acct-ic,.bt-icon-btn,.lb,.ftile,.lt-g,.tk-head){
+  --ink:#eef3ef;--muted:#c3cdc6;--kp-fg:#eef3ef;--kp-muted:#c3cdc6;--kp-line:rgba(255,255,255,.22);color:#eef3ef;text-shadow:none}
+:root[data-ui="gta"] :is(.fv-box,.fv-body,.lpal-in,.lm-form,.lm-bar,.los-form,.los-job,.lnc-c,.tb-pop,.ra-pop,.bt-pick,.mo-row,.lt-opt,.pkv,.z-row,.z-unit,.calc-bar,.cd-track,.ml-ed,.swm,.sw-mode,.vsw,.uipv,.acct-ic,.bt-icon-btn,.lb,.ftile,.lt-g,.tk-head,.ndraft,.proj,.rc-card,.stat,.liab,.tb-bar,.tb-wrap) :is(.hint,.met,.sub):not(#_a):not(#_b){color:#c3cdc6!important;text-shadow:none!important}
