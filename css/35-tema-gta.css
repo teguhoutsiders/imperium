@@ -175,3 +175,29 @@
 :root[data-ui="gta"] .main :is(.row-actions,.ag-foot,.card-foot,.list,.ovc,.setcard,form.entry,.liab,.proj,.ptbl-wrap,.mo2-it,.ml-ed) button.ghost{background:transparent!important;border-color:transparent!important}
 :root[data-ui="gta"] .main :is(.bg-catlink,.bg-catback a,a.los-btn){color:#0b5e33!important;font-weight:700;text-shadow:none!important}
 :root[data-ui="gta"] .main :is(.filters,.rec-nav,.bg-nav)>button:not([aria-pressed="true"]):not(.on){background:rgba(20,24,22,.86)!important;color:#eef3ef!important}
+
+/* ==== Koreksi kontras (Teguh 2026-12-02) ====
+   Penyebab: --kp-muted/--kp-fg/--kp-line di #tab-english dihitung SEKALI di sana (warna gelap untuk langit terang),
+   lalu diwarisi ke dalam kartu gelap sehingga catatan rumus, header tabel, dan keterangan nyaris tak terbaca.
+   Perbaikan: di dalam permukaan gelap, set ulang semua token itu ke versi terang. */
+:root[data-ui="gta"] .main :is(.ovc,.setcard,form.entry,ul.list,.proj,.liab,.stat,.ie-card,.ie-hero,.ie-wk,details.ie-acc,.rc-card,.ptbl-wrap,.empty,.fb .kartu,.ndraft,.tb-wrap,.tb-bar,.tb-sheets,.be-latih,.be-kotak,.fb-tab,.xl-host,#xl-host,.fb li.fb-i,.fb .stat3>div,.fb .stat div){
+  --kp-fg:#eef3ef;--kp-muted:#c3cdc6;--kp-line:rgba(255,255,255,.22);
+  --ok:#5CC08C;--ok-soft:#173326;--warn:#E3A84A;--warn-soft:#3A2C12;--crit:#F07A70;--crit-soft:#3D1C1A;--accent-soft:#1d3a52}
+:root[data-ui="gta"] .main .fb :is(.met,.rm-c,.rm-tab th,.fb-simpan,details summary,.kosong){color:#c3cdc6}
+:root[data-ui="gta"] .main #tab-english .fb :is(.kartu,.be-kotak,li.fb-i) :is(.fr-q,.fr-baca){color:#9fe0ee}
+:root[data-ui="gta"] .main .fb .fr-cat{color:#ffd98a}
+:root[data-ui="gta"] .main #tab-english .be-j.t{background:#1b2c48;color:#8ab8ff}
+:root[data-ui="gta"] .main #tab-english .be-j.p{background:#173826;color:#7dff8a}
+:root[data-ui="gta"] .main #tab-english .be-j.n{background:#3d1f22;color:#ff9b91}
+:root[data-ui="gta"] .main .fb .tk small{color:#7dff8a;border-top-color:#7dff8a}
+:root[data-ui="gta"] .main .fb .tk.v small{color:#ffd23f;border-top-color:#ffd23f}
+/* lencana tier: tulisan putih di atas warna logam terang diberi bayangan supaya terbaca */
+:root[data-ui="gta"] .main .fb :is(.be-tn,.be-emb,.be-tangga span.on){text-shadow:0 1px 2px rgba(0,0,0,.65)}
+
+/* ==== Menu Basic English / IELTS dibekukan di bawah header (laptop) ==== */
+@media (min-width:761px){
+  #tab-english .fb-tab,#ie-tabs{position:sticky;top:var(--tb-h,64px);z-index:29;background:var(--bg);box-shadow:0 6px 8px -6px rgba(0,0,0,.28)}
+  :root[data-ui="glass"] #tab-english .fb-tab,:root[data-ui="glass"] #ie-tabs,:root[data-ui="aurora"] #tab-english .fb-tab,:root[data-ui="aurora"] #ie-tabs{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  :root[data-ui="gta"] .main #tab-english .fb-tab{background:rgba(20,24,22,.96)!important}
+}
+:root[data-ui="gta"] .main :is(.tb-sh-n,.pe-mini){color:#eef3ef}
