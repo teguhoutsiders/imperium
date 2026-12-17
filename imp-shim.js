@@ -42,7 +42,13 @@
       if(window.supabase&&window.supabase.createClient)return ok();
       var s=document.createElement("script");s.src=SB_LIB;s.async=true;s.crossOrigin="anonymous";
       s.onload=function(){ok()};
-      s.onerror=function(){libP=null;no(ApiErr("network","Pustaka Supabase tidak termuat"))};
+      s.onerror=function(){
+        /* coba sekali lagi tanpa crossorigin (mis. salinan lama di cache perangkat), baru menyerah */
+        var s2=document.createElement("script");s2.src=SB_LIB;s2.async=true;
+        s2.onload=function(){ok()};
+        s2.onerror=function(){libP=null;no(ApiErr("network","Pustaka Supabase tidak termuat"))};
+        (document.head||document.documentElement).appendChild(s2);
+      };
       (document.head||document.documentElement).appendChild(s);
     }).then(function(){
       sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"imp-sb-auth"}});

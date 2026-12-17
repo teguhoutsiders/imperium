@@ -1,9 +1,9 @@
-/* Imperium service worker v125: bisa dibuka OFFLINE.
+/* Imperium service worker v127: bisa dibuka OFFLINE.
    - Saat dipasang: semua file aplikasi (index, js/, css/, ikon) + pustaka CDN + font disimpan di perangkat.
    - Same-origin: jaringan dulu (maks 4 dtk), jika gagal/offline pakai salinan tersimpan.
    - CDN dan font: salinan tersimpan dulu, jaringan hanya bila belum ada.
    - Data catatan TIDAK disimpan di sini (ada di penyimpanan perangkat + Supabase via imp-shim.js). */
-const C="imperium-shell-v125";
+const C="imperium-shell-v127";
 const LOCAL=["./","index.html","imp-shim.js","manifest.webmanifest","favicon-v2.png","icon-180-v2.png","icon-192-v2.png","icon-512-v2.png","icon-512-maskable-v2.png"];
 const CDN=[
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
@@ -19,7 +19,13 @@ const FONTCSS=[
 ];
 const CDN_HOSTS=["cdn.jsdelivr.net","cdnjs.cloudflare.com","fonts.googleapis.com","fonts.gstatic.com"];
 
-async function simpan(c,url,opt){try{const r=await fetch(new Request(url,opt));if(r&&(r.ok||r.type==="opaque")){await c.put(url,r.clone());return r}}catch(_){}return null}
+/* Pustaka CDN disimpan sebagai respons CORS (bukan opaque): imp-shim.js memuat Supabase dengan crossorigin="anonymous",
+   dan respons opaque ditolak untuk permintaan semacam itu ("Pustaka Supabase tidak termuat"). */
+async function simpan(c,url,opt){
+  for(const o of (opt?[undefined,opt]:[undefined])){
+    try{const r=await fetch(new Request(url,o));if(r&&(r.ok||r.type==="opaque")){await c.put(url,r.clone());return r}}catch(_){}
+  }
+  return null}
 
 self.addEventListener("install",e=>{e.waitUntil((async()=>{
   const c=await caches.open(C);
@@ -70,8 +76,11 @@ self.addEventListener("fetch",e=>{
   if(CDN_HOSTS.includes(u.hostname)){
     e.respondWith((async()=>{
       const c=await caches.open(C);
-      const hit=await c.match(req);if(hit)return hit;
+      const hit=await c.match(req);
+      if(hit&&!(hit.type==="opaque"&&req.mode==="cors"))return hit;
       try{const r=await fetch(req);if(r&&(r.ok||r.type==="opaque"))c.put(req,r.clone());return r}
+      catch(err){if(hit&&hit.type!=="opaque")return hit}
+      try{return await fetch(req)}
       catch(err){return Response.error()}
     })());
   }
