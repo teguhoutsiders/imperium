@@ -1,9 +1,9 @@
-/* Imperium service worker v127: bisa dibuka OFFLINE.
+/* Imperium service worker v129: bisa dibuka OFFLINE.
    - Saat dipasang: semua file aplikasi (index, js/, css/, ikon) + pustaka CDN + font disimpan di perangkat.
    - Same-origin: jaringan dulu (maks 4 dtk), jika gagal/offline pakai salinan tersimpan.
    - CDN dan font: salinan tersimpan dulu, jaringan hanya bila belum ada.
    - Data catatan TIDAK disimpan di sini (ada di penyimpanan perangkat + Supabase via imp-shim.js). */
-const C="imperium-shell-v128";
+const C="imperium-shell-v129";
 const LOCAL=["./","index.html","imp-shim.js","manifest.webmanifest","favicon-v2.png","icon-180-v2.png","icon-192-v2.png","icon-512-v2.png","icon-512-maskable-v2.png"];
 const CDN=[
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",

@@ -276,7 +276,7 @@
     }
     /* bank soal besar (soal-basic.js): urutan soal dan pilihan diacak tiap kali (Teguh 2026-11-16 siang) */
     function acak(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    function soalAcak(q) { var ben = q[1][q[2]], op = acak(q[1]); return [q[0], op, op.indexOf(ben), q[3], q[4] || ""]; }
+    function soalAcak(q) { var ben = q[1][q[2]], op = acak(q[1]); return [q[0], op, op.indexOf(ben), q[3], q[4] || "", q[5] || ""]; }
     /* rotasi bank soal (Teguh 2026-11-29, bank 600+ soal): soal yang belum pernah dijawab didahulukan, supaya tiap latihan dapat stok baru;
        setelah semua soal di pilihan itu pernah keluar, putaran diulang dari awal. Disimpan di perangkat ini. */
     var KSEEN = "fileBosBasicSeen";
@@ -350,7 +350,7 @@
           if (!pulih) { st.pil[st.i] = k; if (ok) st.benar++; else st.salah.push(q); tandaiSeen(q); statTopik(q, ok); catat(function (s) { s.soal++; if (ok) s.benar++; }); simpanSt(); try { window.dispatchEvent(new CustomEvent("imp-learn", { detail: { ok: ok } })); } catch (x) {} }
           isi.querySelectorAll("[data-k]").forEach(function (x) { if (+x.dataset.k === q[2]) { x.style.background = "#1f7a45"; x.style.color = "#fff"; x.style.borderColor = "#1f7a45"; } });
           if (!ok) { b.style.background = "#a33b3b"; b.style.color = "#fff"; b.style.borderColor = "#a33b3b"; }
-          var u = isi.querySelector("[data-umpan]"); u.innerHTML = (ok ? "✓ Benar! " : "✗ Kurang tepat. Jawaban: <b>" + esc(q[1][q[2]]) + "</b>. ") + (q[4] ? '<div class="be-kotak" style="margin:6px 0;color:var(--kp-fg)">💡 ' + esc(q[4]) + "</div>" : "") + '<button type="button" class="fb-b" data-lanjut>' + (st.i + 1 >= st.s.length ? "Lihat hasil" : "Berikutnya") + "</button>"; setTimeout(function () { var nb = u.querySelector("[data-lanjut]"); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 80);
+          var u = isi.querySelector("[data-umpan]"); u.innerHTML = (ok ? "✓ Benar! " : "✗ Kurang tepat. Jawaban: <b>" + esc(q[1][q[2]]) + "</b>. ") + (window.BE_BENTUK ? window.BE_BENTUK(q) : "") + (q[4] ? '<div class="be-kotak" style="margin:6px 0;color:var(--kp-fg)">💡 ' + esc(q[4]) + "</div>" : "") + '<button type="button" class="fb-b" data-lanjut>' + (st.i + 1 >= st.s.length ? "Lihat hasil" : "Berikutnya") + "</button>"; setTimeout(function () { var nb = u.querySelector("[data-lanjut]"); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 80);
           u.querySelector("[data-lanjut]").addEventListener("click", function () { st.i++; simpanSt(); tampil(); }); }
         isi.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () { if (!kunci) jawab(b, false); }); });
         /* dipulihkan setelah pindah menu: tampilkan lagi jawaban yang sudah dipilih tanpa menghitung ulang */

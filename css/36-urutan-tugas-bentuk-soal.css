@@ -1,0 +1,15 @@
+/* Bentuk soal setelah menjawab latihan Basic English (Teguh 2026-12-25) */
+.be-bentuk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:8px 0 6px;color:var(--kp-fg,var(--ink))}
+.be-bentuk-n{font-size:15px}
+.be-bentuk-n b{font-weight:700}
+.be-bentuk-p{font-size:13px;opacity:.82}
+/* Rencana › Tugas: pegangan untuk mengubah urutan */
+.tk-row>.tk-name{position:relative;padding-left:26px}
+.tk-head>span:first-child{padding-left:26px}
+:root .main .tk-row .tk-grip{position:absolute;left:-14px;top:50%;transform:translateY(-50%)!important;width:36px;height:40px;min-height:0;min-width:0;margin:0;padding:0;border:0;border-radius:8px;background:none!important;box-shadow:none!important;color:inherit!important;opacity:.5;font-size:17px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:root .main .tk-row .tk-grip:is(:hover,:focus-visible){opacity:1}
+:root .main .tk-row .tk-grip:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.tk-row.tk-drag{position:relative;z-index:2;outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.tk-row.tk-drag .tk-grip{opacity:1}
+.tk-sorting,.tk-sorting *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.tk-auto{margin-top:8px}

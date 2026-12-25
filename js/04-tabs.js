@@ -371,7 +371,8 @@
     const ok=await save("task",id,{
       title,rep:routine?r:"",due:routine?"":($("task-due").value||""),prio:+$("task-prio").value,project:$("task-proj").value||"",
       done:(prev&&!routine)?!!prev.done:false,doneAt:(prev&&!routine)?(prev.doneAt||null):null,
-      log:(prev&&routine&&prev.rep===r)?(prev.log||[]):[]
+      log:(prev&&routine&&prev.rep===r)?(prev.log||[]):[],
+      ord:(prev&&(prev.rep||"")===(routine?r:""))?(prev.ord??null):null
     });
     if(ok){$("f-task").reset();syncRep();setEditing("task",null,TL)}
   });
@@ -410,7 +411,7 @@
     const meta=[PRIO_PILL[t.prio||2],'<span class="mono">'+on+' '+TKT("of","dari")+' '+tot+'</span>'];
     if(st)meta.push('<span class="mono">'+TKT(st+"-"+U+" streak","beruntun "+st+" "+U)+'</span>');
     if(p)meta.push('<span class="acn">'+esc(p.name)+'</span>');
-    return '<div class="tk-row'+(tkOpen.has(t.id)?" open":"")+'" role="row" data-tkrow="'+esc(t.id)+'"><div class="tk-name" role="cell"><div class="ttl">'+esc(t.title)+'</div><div class="meta">'+meta.join("")+'</div></div>'
+    return '<div class="tk-row'+(tkOpen.has(t.id)?" open":"")+'" role="row" data-tkrow="'+esc(t.id)+'" data-tkg="'+tkGroup(t)+'"><div class="tk-name" role="cell">'+tkGrip(t)+'<div class="ttl">'+esc(t.title)+'</div><div class="meta">'+meta.join("")+'</div></div>'
       +'<div class="tk-cells rc-cells" role="cell">'+cells+'</div>'
       +'<div class="tk-rate mono '+(tot?(rate>=80?"t-ok":rate>=50?"t-warn":"t-crit"):"")+'" role="cell">'+(tot?rate+"%":"–")+'</div>'+rowActs(t.id)+'</div>';
   }
@@ -420,13 +421,74 @@
     const meta=[PRIO_PILL[t.prio||2]];
     if(p)meta.push('<span class="acn">'+esc(p.name)+'</span>');
     const due=t.due?'<span class="tk-due mono'+(late?" neg":"")+'">'+(late?TKT("Overdue · ","Terlambat · "):isT?TKT("Today · ","Hari ini · "):"")+esc(fmtDate(t.due))+'</span>':'<span class="tk-due hint">'+TKT("No due date","Tanpa tenggat")+'</span>';
-    return '<div class="tk-row'+(t.done?" done":"")+(tkOpen.has(t.id)?" open":"")+'" role="row" data-tkrow="'+esc(t.id)+'"><div class="tk-name" role="cell"><div class="ttl">'+esc(t.title)+'</div><div class="meta">'+meta.join("")+'</div></div>'
+    return '<div class="tk-row'+(t.done?" done":"")+(tkOpen.has(t.id)?" open":"")+'" role="row" data-tkrow="'+esc(t.id)+'" data-tkg="'+tkGroup(t)+'"><div class="tk-name" role="cell">'+tkGrip(t)+'<div class="ttl">'+esc(t.title)+'</div><div class="meta">'+meta.join("")+'</div></div>'
       +'<div class="tk-cells rc-cells" role="cell">'+due+'<i role="button" tabindex="0" data-tdone="'+esc(t.id)+'" class="'+(t.done?"on":"off")+' cur" title="'+esc(tip)+'" aria-label="'+esc(tip)+'"></i></div>'
       +'<div class="tk-rate mono'+(t.done?" t-ok":"")+'" role="cell">'+(t.done?"✓":"–")+'</div>'+rowActs(t.id)+'</div>';
   }
   const tkOpen=new Set();
+  /* Urutan tugas (Teguh 2026-12-25): seret pegangan ⠿, atau fokus ke pegangan lalu tekan ↑/↓. Tersimpan di akun (field ord).
+     Berlaku per kelompok (harian, mingguan, bulanan, to-do). Tugas yang belum pernah diurutkan memakai urutan otomatis, di bawah yang sudah. */
+  const tkOrdTmp=new Map();   /* urutan baru selama penyimpanan berjalan, supaya daftar tidak melompat-lompat */
+  const tkOrd=t=>(tkOrdTmp.has(t.id)?tkOrdTmp.get(t.id):t.ord)??1e9;
+  const tkGroup=t=>isRoutine(t)?t.rep:t.done?"done":"todo";
+  const tkAutoRt=(a,b)=>((a.prio||2)-(b.prio||2))||((a.created||0)-(b.created||0));
+  const tkAutoTd=(a,b)=>((a.due||"9999")<(b.due||"9999")?-1:(a.due||"9999")>(b.due||"9999")?1:0)||tkAutoRt(a,b);
+  const tkSort=(a,b)=>(tkOrd(a)-tkOrd(b))||(isRoutine(a)?tkAutoRt(a,b):tkAutoTd(a,b));
+  let tkDrag=null;
+  function tkGrip(t){const l=TKT("Drag to reorder (or press ↑ / ↓)","Seret untuk mengubah urutan (atau tekan ↑ / ↓)");return '<button type="button" class="tk-grip" data-tkgrip="'+esc(t.id)+'" title="'+l+'" aria-label="'+esc(l+": "+(t.title||""))+'">⠿</button>'}
+  async function tkSaveOrd(pairs){
+    pairs.forEach(([id,o])=>tkOrdTmp.set(id,o));renderTasks();
+    const old=new Map(items.map(t=>[t.id,t.ord??null]));
+    await Promise.all(pairs.filter(([id,o])=>old.get(id)!==o).map(([id,o])=>patch(id,{ord:o})));
+    pairs.forEach(([id,o])=>{if(tkOrdTmp.get(id)===o)tkOrdTmp.delete(id)});
+    render();
+  }
+  /* ids = urutan baris yang terlihat; baris yang tersembunyi oleh filter tetap di tempatnya */
+  function tkSetOrder(g,ids){
+    const all=byKind("task").filter(t=>tkGroup(t)===g).sort(tkSort).map(t=>t.id),vis=new Set(ids),q=ids.slice();
+    tkSaveOrd(all.map(id=>vis.has(id)?q.shift():id).map((id,i)=>[id,i]));
+  }
+  const tkRows=g=>[...$("task-list").querySelectorAll('.tk-row[data-tkg="'+g+'"]')];
+  $("task-list").addEventListener("pointerdown",e=>{
+    const b=e.target.closest(".tk-grip");if(!b||e.button>0||tkDrag)return;
+    e.preventDefault();b.focus({preventScroll:true});
+    const row=b.closest(".tk-row"),g=row.dataset.tkg;
+    tkDrag={row,g,id:e.pointerId,y:e.clientY,raf:0,from:tkRows(g).map(r=>r.dataset.tkrow).join()};
+    try{b.setPointerCapture(e.pointerId)}catch(_){}
+    row.classList.add("tk-drag");document.documentElement.classList.add("tk-sorting");
+    const tick=()=>{if(!tkDrag)return;
+      const m=document.querySelector(".main"),r=m.getBoundingClientRect(),top=Math.max(r.top,0)+110,bot=Math.min(r.bottom,innerHeight)-90,y=tkDrag.y;
+      const d=y<top?-9:y>bot?9:0;if(d){const sc=m.scrollHeight>m.clientHeight+2&&getComputedStyle(m).overflowY!=="visible"?m:document.scrollingElement;sc.scrollTop+=d;tkPlace()}
+      tkDrag.raf=requestAnimationFrame(tick)};
+    tkDrag.raf=requestAnimationFrame(tick);
+  });
+  /* yang dipindah adalah baris tetangganya, bukan baris yang dipegang, supaya sentuhan di HP tidak terputus */
+  function tkPlace(){
+    const {row,g,y}=tkDrag,mid=n=>{const r=n.getBoundingClientRect();return r.top+r.height/2},ok=n=>n&&n.dataset&&n.dataset.tkg===g;
+    let n;while(ok(n=row.previousElementSibling)&&y<mid(n))row.after(n);
+    while(ok(n=row.nextElementSibling)&&y>mid(n))row.before(n);
+  }
+  document.addEventListener("pointermove",e=>{if(!tkDrag||e.pointerId!==tkDrag.id)return;e.preventDefault();tkDrag.y=e.clientY;tkPlace()},{passive:false});
+  function tkEnd(e){
+    if(!tkDrag||e.pointerId!==tkDrag.id)return;
+    const d=tkDrag;tkDrag=null;cancelAnimationFrame(d.raf);
+    d.row.classList.remove("tk-drag");document.documentElement.classList.remove("tk-sorting");
+    const ids=tkRows(d.g).map(r=>r.dataset.tkrow);
+    if(e.type==="pointercancel"||ids.join()===d.from)renderTasks();else tkSetOrder(d.g,ids);
+  }
+  document.addEventListener("pointerup",tkEnd);document.addEventListener("pointercancel",tkEnd);
+  $("task-list").addEventListener("keydown",e=>{
+    const b=e.target.closest&&e.target.closest(".tk-grip");if(!b||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;
+    e.preventDefault();if(tkDrag)return;
+    const id=b.dataset.tkgrip,g=b.closest(".tk-row").dataset.tkg,ids=tkRows(g).map(r=>r.dataset.tkrow),i=ids.indexOf(id),j=i+(e.key==="ArrowUp"?-1:1);
+    if(j<0||j>=ids.length)return;
+    ids.splice(i,1);ids.splice(j,0,id);tkSetOrder(g,ids);
+  });
+  $("task-list").addEventListener("click",e=>{if(e.target.closest("[data-tkauto]"))tkSaveOrd(byKind("task").filter(t=>t.ord!=null).map(t=>[t.id,null]))});
   const PRIO_PILL={1:'<span class="pill p-crit">High</span>',2:'<span class="pill p-mute">Medium</span>',3:'<span class="pill p-mute">Low</span>'};
   function renderTasks(){
+    if(tkDrag)return;   /* sedang menyeret: digambar ulang setelah dilepas */
+    const gf=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.tkgrip:"";
     const projs=byKind("project");
     const sel=$("task-proj"),cur=sel.value;
     sel.innerHTML='<option value="">No project</option>'+projs.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
@@ -436,13 +498,13 @@
     $("c-tugas").textContent=os.filter(t=>!t.done).length+rs.filter(t=>!doneNow(t)).length;
     if(taskFilter==="aktif")os=os.filter(t=>!t.done);
     else if(taskFilter==="selesai"){os=os.filter(t=>t.done);rs=rs.filter(doneNow)}
-    os.sort((a,b)=>(a.done-b.done)||((a.due||"9999")<(b.due||"9999")?-1:(a.due||"9999")>(b.due||"9999")?1:0)||((a.prio||2)-(b.prio||2))||(a.created-b.created));
+    os.sort((a,b)=>((a.done?1:0)-(b.done?1:0))||tkSort(a,b));
     const el=$("task-list");
     if(!ready){el.innerHTML='<div class="empty">Loading tasks…</div>';return}
     if(!rs.length&&!os.length){el.innerHTML='<div class="empty">'+(taskFilter==="selesai"?"Nothing done yet in this period.":"No tasks yet. Type your first task above. For a habit like reading every day, set Repeat to Daily.")+'</div>';return}
     let h='<div class="ptbl-wrap tk-tbl" role="table"><div class="tk-head" role="row"><span role="columnheader">'+TKT("Task","Tugas")+'</span><span role="columnheader">'+TKT("Trend · tap a square to tick","Tren · ketuk kotak untuk mencentang")+'</span><span role="columnheader" class="r">%</span><span role="columnheader"></span></div>';
     ["daily","weekly","monthly"].forEach(rep=>{
-      const g=rs.filter(t=>t.rep===rep).sort((a,b)=>((a.prio||2)-(b.prio||2))||((a.created||0)-(b.created||0)));if(!g.length)return;
+      const g=rs.filter(t=>t.rep===rep).sort(tkSort);if(!g.length)return;
       const keys=recapKeys(rep),ck=periodKey(rep);
       h+='<div class="tk-sec" role="row"><span>'+TKT(REP[rep]+" · "+RCLAB[rep],{daily:"Harian · 14 hari terakhir",weekly:"Mingguan · 8 minggu terakhir",monthly:"Bulanan · 6 bulan terakhir"}[rep])+'</span><span class="mono">'+g.filter(doneNow).length+' / '+g.length+' '+TKT("done now","selesai")+'</span></div>';
       h+=g.map(t=>tkRoutineRow(t,rep,keys,ck,projs)).join("");
@@ -452,7 +514,9 @@
       h+=os.length?os.map(t=>tkTodoRow(t,projs)).join(""):'<div class="tk-empty hint">No open to-dos.</div>';
     }
     h+='</div><p class="hint tk-hint">'+TKT("Oldest on the left, newest on the right. The outlined square is the current period; dashed squares are from before the routine existed. For a to-do, the single square marks it done.","Terlama di kiri, terbaru di kanan. Kotak bergaris tebal = periode sekarang; kotak putus-putus = sebelum rutinitas dibuat. Untuk tugas biasa, satu kotak itu menandai selesai.")+'</p>';
+    if(all.some(t=>tkOrd(t)<1e9))h+='<button type="button" class="ghost tk-auto" data-tkauto>'+TKT("Restore automatic order","Kembalikan ke urutan otomatis")+'</button>';
     el.innerHTML=h;
+    if(gf){const b=[...el.querySelectorAll(".tk-grip")].find(x=>x.dataset.tkgrip===gf);if(b)b.focus({preventScroll:true})}
   }
   function tkTodo(el){const t=items.find(x=>x.id===el.dataset.tdone);if(!t)return;el.classList.toggle("on",!t.done);toggleTask(t.id,!t.done)}
   $("task-list").addEventListener("click",e=>{
@@ -1403,7 +1467,7 @@
     if(!rs.length)return "";
     let h='<div class="ov-rc">';
     ["daily","weekly","monthly"].forEach(rep=>{
-      const g=rs.filter(t=>t.rep===rep).sort((a,b)=>(a.created||0)-(b.created||0));if(!g.length)return;
+      const g=rs.filter(t=>t.rep===rep).sort((a,b)=>(tkOrd(a)-tkOrd(b))||(a.created||0)-(b.created||0));if(!g.length)return;
       const keys=recapKeys(rep),cur=periodKey(rep);
       h+='<p class="ov-sub"><span><span>'+REP[rep]+'</span> · <span>'+RCLAB[rep]+'</span></span><span class="mono">'+g.filter(doneNow).length+' / '+g.length+'</span></p>';
       g.forEach(t=>{
