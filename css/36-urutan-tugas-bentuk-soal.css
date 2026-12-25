@@ -13,3 +13,6 @@
 .tk-row.tk-drag .tk-grip{opacity:1}
 .tk-sorting,.tk-sorting *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .tk-auto{margin-top:8px}
+/* Gambar di form catatan bisa diklik untuk dibuka */
+.nimg img[data-niv]{cursor:zoom-in}
+.nimg img[data-niv]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

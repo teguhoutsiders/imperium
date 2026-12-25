@@ -796,7 +796,7 @@
   addEventListener("hashchange",()=>{if(draftTimer)noteDraftFlush()});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)flushDraftsNow()});
   function renderNotePending(){
-    $("note-pending").innerHTML=noteImgs.map((im,i)=>'<div class="nimg"><img src="'+esc(im.id?"/_blob/"+im.id:im.url)+'" alt="Note image"><button type="button" data-nirm="'+i+'" aria-label="Remove image" title="Remove image">×</button></div>').join("");
+    $("note-pending").innerHTML=noteImgs.map((im,i)=>'<div class="nimg"><img src="'+esc(im.id?"/_blob/"+im.id:im.url)+'" alt="Note image" role="button" tabindex="0" data-niv="'+i+'" title="'+TKT("Open image","Buka gambar")+'"><button type="button" data-nirm="'+i+'" aria-label="Remove image" title="Remove image">×</button></div>').join("");
   }
   function clearNoteImgs(){noteImgs.forEach(im=>{if(im.url)try{URL.revokeObjectURL(im.url)}catch(_){}});noteImgs=[];renderNotePending();nstat("")}
   function addNoteImages(files){
@@ -820,6 +820,10 @@
     e.preventDefault();addNoteImages(files);
   });
   $("note-paste").onclick=()=>$("note-paste").focus();
+  /* klik gambar di form catatan = buka ukuran penuh, juga untuk gambar yang belum disimpan (Teguh 2026-12-25) */
+  function openNoteImg(el){const im=noteImgs[+el.dataset.niv];if(!im)return;openLb(null,im.id||"",false);if(!im.id)$("lb-img").src=im.url}
+  $("note-pending").addEventListener("click",e=>{const v=e.target.closest("[data-niv]");if(v)openNoteImg(v)});
+  $("note-pending").addEventListener("keydown",e=>{const v=e.target.closest("[data-niv]");if(v&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openNoteImg(v)}});
   $("note-addimg").onclick=()=>$("note-img-file").click();
   $("note-img-file").addEventListener("change",()=>{const l=[...($("note-img-file").files||[])];$("note-img-file").value="";if(l.length)addNoteImages(l)});
   ["dragenter","dragover"].forEach(ev=>$("note-paste").addEventListener(ev,e=>{e.preventDefault();$("note-paste").classList.add("over")}));
